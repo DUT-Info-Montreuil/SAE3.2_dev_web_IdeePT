@@ -3,31 +3,12 @@ require_once __DIR__ . '/../Model/Compte.php';
 require_once __DIR__ . '/../../Commun/Xss.php';
 require_once __DIR__ . '/../../Commun/Csrf.php';
 require_once __DIR__ . '/../../Commun/Autorisation.php';
+require_once __DIR__ . '/../../Commun/CommunView.php';
 
 class CompteView
 {
 
-	private function debutHtml(string $titre): void {
-?>
-<!doctype html>
-<html lang="fr">
-<head>
-	<meta charset="utf-8">
-	<title><?= e($titre) ?></title>
-</head>
-<body>
-	<main>
-		<h1><?= e($titre) ?></h1>
-<?php
-	}
 
-	private function finHtml(): void {
-?>
-	</main>
-</body>
-</html>
-<?php
-	}
 
 
 	public function afficherFormulaireInscription(): void {

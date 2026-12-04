@@ -1,87 +1,22 @@
 <?php
 require_once __DIR__ . '/../../Commun/Xss.php';
+require_once __DIR__ . '/../../Commun/CommunView.php';
 
 class IdeeView 
 {
-  public function afficher(array $themeTag, ?Idee $idee){
-    echo '<!DOCTYPE html>
-    <html lang="fr">
-      <head>
-        <meta charset="utf-8">
-        <title>IdeePT</title>
-        <link rel="stylesheet" href="../CSS/header.css" />
-        <link rel="stylesheet" href="../CSS/body.css" />
-        <link rel="stylesheet" href="../CSS/recherche.css" />
-      </head>
-      <body>
-        <header>
-          <table>
-            <tr>
-              <td>
-                <a href="index.php?module=Accueil" ><img src="../ressource/img/gptlogo.png" alt="logo" height="50" class="logo" ></a>
-              </td>
-              <td>
-                <a href="index.php?module=Accueil" >Accueil</a>
-              </td>
-              <td>
-                <a href="index.php?module=idee" >Trouver Une Idée</a>
-              </td>
-              <td>
-                <a href="favorie.php">Mes Favories</a>
-              </td>
-              <td>
-                <a href="mesPropositions.php">Mes Propositions</a>
-              </td>
-              <td>
-                <a href="login.php">Se connecter/profile[actuel login]</a>
-              </td>
-              <td>
-                <a href="profil.php">Se connecter/profile</a>
-              </td>
-            </tr>
-          </table>
-        </header>
-        
 
-        <div class="formulaireDiv">
+    private $communView;
 
-          
-          <form action="index.php?module=idee" method="post">
+    public function __construct(){
+        $this->communView = new CommunView();
+    }
 
-              <label for="theme">Choisir un thème :</label>
+   public function afficher(array $themeTag, ?Idee $idee){
 
-              <select id="theme" name="theme" required>
-                  <option value="" disabled selected>-- Sélectionner un thème --</option>';
-                  foreach($themeTag as $theme => $listetag){
-                    echo '<option value="'.e($theme).'">'.e($theme).'</option>';
-                  }
-        echo '</select>
+        $this->communView->debutHtml();
 
-              <p>Choisir les critères :</p>
-
-              <div>
-                  <input type="checkbox" id="critere1" name="criteres" value="critere1">
-                  <label for="critere1">Critère 1</label>
-              </div>
-
-              <div>
-                  <input type="checkbox" id="critere2" name="criteres" value="critere2">
-                  <label for="critere2">Critère 2</label>
-              </div>
-
-              <div>
-                  <input type="checkbox" id="critere3" name="criteres" value="critere3">
-                  <label for="critere3">Critère 3</label>
-              </div>
-
-              <div>
-                  <input type="checkbox" id="critere4" name="criteres" value="critere4">
-                  <label for="critere4">Critère 4</label>
-              </div>
-
-              <button type="submit">Valider le thème</button>
-
-          </form>
+        $this->afficherFormulaireCritere($themeTag);
+        echo'
 
 
         </div>
@@ -111,7 +46,7 @@ class IdeeView
                 </tr>
                 <tr>
                   <td>
-                    <img class="buttonReaction" src="../ressource/img/signaler.png" alt="dislike">
+                    <img class="buttonReaction" src="../ressource/img/signaler.png" alt="signaler">
                   </td>
                 </tr>
               </table>      
@@ -125,15 +60,78 @@ class IdeeView
         echo '</article>
             </td>
             <td>
-              <img class="buttonReaction" src="../ressource/img/like.png" alt="like">
+              
+            
+            <!-- Le bouton est un form pour pouvoir envoyer un post, et un input pour que ça soti clickable comme un bouton -->
+            
+              <form action="index.php?controller=idee&action=like" method="POST">
+
+                <input type="hidden" name="jeton" value="<?= e($_SESSION["jeton"]) ?>">
+
+                <input type="hidden" name="id" 
+                value="';
+                    if ($idee !== NULL){
+                        echo $this->getId;
+                    }
+        echo   '">  
+
+                <input
+                    type="image"
+                    src="../ressource/img/like.png"
+                    alt="Like"
+                    width="35"
+                >
+                
             </td>
-          </tr>
+            </tr>
         </table>
         
         
         
-      </body>
-    </html>';
+        ';
+        $this->communView->finHtml();
+  }
+
+  private function afficherFormulaireCritere(array $themeTag){
+      echo '<div class="formulaireDiv">
+
+          
+          <form action="index.php?module=idee" method="post">
+
+              <label for="theme">Choisir un thème :</label>
+
+              <select id="theme" name="theme" required>
+                  <option value="" disabled selected>-- Sélectionner un thème --</option>';
+      foreach($themeTag as $theme => $listetag){
+          echo '<option value="'.e($theme).'">'.e($theme).'</option>';
+      }
+      echo '</select>
+
+              <p>Choisir les critères :</p>
+
+              <div>
+                  <input type="checkbox" id="critere1" name="criteres" value="critere1">
+                  <label for="critere1">Critère 1</label>
+              </div>
+
+              <div>
+                  <input type="checkbox" id="critere2" name="criteres" value="critere2">
+                  <label for="critere2">Critère 2</label>
+              </div>
+
+              <div>
+                  <input type="checkbox" id="critere3" name="criteres" value="critere3">
+                  <label for="critere3">Critère 3</label>
+              </div>
+
+              <div>
+                  <input type="checkbox" id="critere4" name="criteres" value="critere4">
+                  <label for="critere4">Critère 4</label>
+              </div>
+
+              <button type="submit">Valider le thème</button>
+
+          </form>';
   }
 
   private function afficherIdee(Idee $idee){
