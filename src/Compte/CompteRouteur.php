@@ -18,40 +18,32 @@ class CompteRouteur
 
 		switch ($route) {
 			case 'formulaire_connexion':
-				$this->methode('GET');
 				$this->controller->formulaireconnexion();
 				break;
 			case 'formulaire_inscription':
-				$this->methode('GET');
 				$this->controller->formulaireInscription();
 				break;
 			case 'formulaire_mot_de_passe_oublie':
-				$this->methode('GET');
 				$this->controller->formulaireMotDePasseOublie();
 				break;
 			case 'formulaire_modification':
-				$this->methode('GET');
-				$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
-				if ($id === false || $id === null || $id <= 0) {
+				$id = isset($_GET['id']) ? filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT) : null;
+				if ($id === false || (is_int($id) && $id <= 0)) {
 					http_response_code(400);
-					exit('Identifiant incorrect');
+					die('Identifiant incorrect');
 				}
 				$this->controller->formulaireModification($id);
 				break;
 			case 'gerer_roles':
-				$this->methode('GET');
 				$this->controller->gerer_roles();
 				break;
 			case 'admin':
-				$this->methode('GET');
 				$this->controller->pageAdmin();
 				break;
 			case 'utilisateur':
-				$this->methode('GET');
 				$this->controller->pageUtilisateur();
 				break;
 			case 'accueil':
-				$this->methode('GET');
 				$this->controller->pageAccueil();
 				break;
 
@@ -73,11 +65,9 @@ class CompteRouteur
 				$this->controller->modifier();
 				break;
 			case 'supprimer':
-				$this->methode('GET');
 				$this->controller->supprimer();
 				break;
 			case 'deconnecter':
-				$this->methode('GET');
 				$this->controller->deconnecter();
 				break;
 			case 'changer_role':
