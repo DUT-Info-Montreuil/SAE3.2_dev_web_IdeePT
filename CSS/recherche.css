@@ -1,13 +1,17 @@
 /* Formulaire de recherche d'idées */
+
 .formulaireDiv {
-  width: min(100% - 36px, 760px);
-  margin: clamp(32px, 6vw, 76px) auto 42px;
-  padding: clamp(22px, 4vw, 42px);
-  background: var(--surface, #fff);
-  border: 1px solid var(--line, #e8edf1);
+  width: calc(100% - 36px);
+  max-width: 800px;
+  margin: 40px auto;
+  padding: 35px;
+
+  background: white;
+  border: 1px solid #e8edf1;
   border-radius: 12px;
-  box-shadow: var(--shadow, 0 12px 35px rgba(30,55,75,.08));
+  box-shadow: 0 12px 35px rgba(30,55,75,.08);
 }
+
 
 .formulaireDiv form {
   display: flex;

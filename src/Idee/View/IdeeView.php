@@ -12,6 +12,7 @@ class IdeeView
         <link rel="stylesheet" href="../CSS/header.css" />
         <link rel="stylesheet" href="../CSS/body.css" />
         <link rel="stylesheet" href="../CSS/recherche.css" />
+        <link rel="stylesheet" href="../CSS/main.css" />
       </head>
       <body>
         <header>
