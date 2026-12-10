@@ -1,0 +1,97 @@
+/* Affichage du résultat et des réactions */
+body > table {
+  width: min(100% - 60px, 1250px);
+  margin: 24px auto 70px;
+  border-collapse: separate;
+  border-spacing: 12px 10px;
+  table-layout: fixed;
+}
+
+body > table > tbody > tr > td {
+  text-align: center;
+  vertical-align: middle;
+}
+
+body > table > tbody > tr > td:first-child {
+  width: 15%;
+}
+
+body > table > tbody > tr > td:nth-child(2) {
+  width: 70%;
+}
+
+body > table > tbody > tr > td:last-child {
+  width: 15%;
+}
+
+.idee {
+    width: 100%;
+    min-height: 220px;
+    margin: 0 auto;
+    padding: 30px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    text-align: center;
+    background: #fff;
+    border: 1px solid #e8edf1;
+    border-radius: 12px;
+    box-shadow: 0 12px 35px rgba(30,55,75,.08);
+}
+
+.idee h1 {
+  margin-bottom: 16px;
+  color: #485664;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+}
+
+.idee h3 {
+  margin: 0;
+  color: #65727d;
+  font-family: "Roboto", "Segoe UI", sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.8;
+}
+
+.buttonReaction {
+  display: inline-block;
+  width: 42px;
+  height: 42px;
+  padding: 8px;
+  object-fit: contain;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(30,55,75,.09);
+  transition: transform .2s ease, box-shadow .2s ease;
+  cursor: pointer;
+}
+
+.buttonReaction:hover {
+  transform: translateY(-3px) scale(1.06);
+  box-shadow: 0 8px 20px rgba(30,55,75,.14);
+}
+
+.idee:empty::before {
+  display: block;
+  color: #8996a1;
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  body > table {
+    width: calc(100% - 20px);
+    border-spacing: 6px;
+  }
+  .idee { padding: 22px 18px; }
+  .buttonReaction { width: 34px; height: 34px; padding: 6px; }
+}
+
+@media (max-width: 480px) {
+  body > table { border-spacing: 3px; }
+  body > table > tbody > tr > td { padding: 2px; }
+  .buttonReaction { width: 29px; height: 29px; }
+}

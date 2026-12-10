@@ -1,20 +1,82 @@
-.idee {
-  background-color: pink;
-  min-height: 300px;
-  max-width: 1000px;
-  min-height: 400px
-}
+/* Formulaire de recherche d'idées */
 
 .formulaireDiv {
-  margin: 10px;
-  /*background-color: rgb(60, 142, 37); Pour mieux visualiser */  
+  width: calc(100% - 36px);
+  max-width: 800px;
+  margin: 40px auto;
+  padding: 35px;
+
+  background: white;
+  border: 1px solid #e8edf1;
+  border-radius: 12px;
+  box-shadow: 0 12px 35px rgba(30,55,75,.08);
 }
 
-.buttonReaction {
-  width: 100px;
 
-  /*revoir excatement se que font les 3 ligne suivant qui sont censé centrer les boutons*/
-  display: block; 
-  margin-left: auto;
-  margin-right: auto;
+.formulaireDiv form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+}
+
+.formulaireDiv label,
+.formulaireDiv form > p {
+  margin: 0;
+  color: #485664;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.formulaireDiv select,
+.formulaireDiv input[type="text"],
+.formulaireDiv input[type="email"] {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  color: #34424e;
+  background: #fff;
+  border: 1px solid #dce4e9;
+  border-radius: 6px;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.formulaireDiv select:focus,
+.formulaireDiv input:focus {
+  border-color: var(--accent, #0ea2bd);
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(14,162,189,.12);
+}
+
+.formulaireDiv form > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: #f8fafb;
+  border: 1px solid #edf1f4;
+  border-radius: 6px;
+}
+
+.formulaireDiv input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--accent, #0ea2bd);
+  cursor: pointer;
+}
+
+.formulaireDiv form > div label {
+  cursor: pointer;
+  font-weight: 400;
+}
+
+.formulaireDiv button {
+  align-self: flex-start;
+  margin-top: 8px;
+}
+
+@media (max-width: 600px) {
+  .formulaireDiv { width: calc(100% - 28px); padding: 22px 18px; }
+  .formulaireDiv button { width: 100%; }
 }
