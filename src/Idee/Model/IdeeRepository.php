@@ -36,7 +36,7 @@ class IdeeRepository extends BDD
         }
     }
 
-    public function pacourirTheme(){
+     public function pacourirTheme(){
         if ($this->requete === NULL){
             $ligne = false;
         }else{
@@ -45,6 +45,16 @@ class IdeeRepository extends BDD
         return $ligne === false ? null : Idee::ligne($ligne);
     }
 
+
+    public function findById(int $id){
+        $requeste =  self::$pdo->prepare('SELECT id_idee, titre, description From idee where id_idee = :id;');
+        $requeste->execute(['id' => $id]);
+        $ligne = $requeste->fetch(PDO::FETCH_ASSOC);
+        return $ligne === false ? null : Idee::ligne($ligne);
+    }
+    
+
+   
     private static function tagParTheme(){
         $themetag = [];
         $request = self::$pdo->prepare('SELECT nom, libelle From theme Natural Join caracteristique Natural Join tag');

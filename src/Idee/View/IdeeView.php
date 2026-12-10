@@ -11,7 +11,7 @@ class IdeeView
         $this->communView = new CommunView();
     }
 
-   public function afficher(array $themeTag, ?Idee $idee){
+    public function afficherRecherche(array $themeTag, ?Idee $idee){
 
         $this->communView->debutHtml();
 
@@ -46,25 +46,29 @@ class IdeeView
                 </tr>
                 <tr>
                   <td>
-                    <img class="buttonReaction" src="../ressource/img/signaler.png" alt="signaler">
+                    <img class="buttonReaction" src="../ressource/img/signaler.png" alt="dislike">
                   </td>
                 </tr>
               </table>      
               
             </td>
             <td>
-              <article class="idee">';
-              if ($idee !== NULL){
-                $this->afficherIdee($idee);
-              }
+              <form action="index.php?module=idee&route=detaille" method="post" id="formIdee">
+              <input type="hidden" name="id" value="'.$idee->getIdee.'"/>
+              <article class="idee" onclick="document.getElementById(\'formIdee\').submit()">';
+        if ($idee !== NULL){
+            $this->afficherIdee($idee);
+        }
+
         echo '</article>
+              </form>
             </td>
             <td>';
 
-              $this->afficherLike($idee);
+        $this->afficherLike($idee);
 
         echo  '</td>
-            </tr>
+          </tr>
         </table>
         
         
@@ -83,10 +87,10 @@ class IdeeView
 
               <select id="theme" name="theme" required>
                   <option value="" disabled selected>-- Sélectionner un thème --</option>';
-      foreach($themeTag as $theme => $listetag){
-          echo '<option value="'.e($theme).'">'.e($theme).'</option>';
-      }
-      echo '</select>
+                  foreach($themeTag as $theme => $listetag){
+                    echo '<option value="'.e($theme).'">'.e($theme).'</option>';
+                  }
+        echo '</select>
 
               <p>Choisir les critères :</p>
 
@@ -146,5 +150,9 @@ class IdeeView
   private function afficherIdee(Idee $idee){
     echo '<h1>'.e($idee->getTitre()).'</h1>';
     echo '<h3>'.e($idee->getDescription()).'</h3>';
+  }
+
+  public function ficheDetailleIdee(Idee $idee, array $avis){
+      $this->afficherIdee($idee);
   }
 }
