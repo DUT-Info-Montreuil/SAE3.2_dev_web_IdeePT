@@ -31,7 +31,7 @@ INSERT INTO caracteristique (id_tag, id_theme) VALUES
 (4, 4), (5, 4), (9, 4), (10, 4),
 (4, 5), (6, 5), (9, 5);
 
-INSERT INTO idee (titre, description, createur, id_theme) VALUES
+INSERT INTO idee (titre, description, est_public, createur, id_theme) VALUES
 ('Site de recettes collaboratif',
      'Un site web où les étudiants partagent des recettes économiques, avec notation et recherche par ingrédient.', 1, 1),
 ('Application de suivi de budget étudiant',
