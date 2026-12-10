@@ -60,7 +60,6 @@ class IdeeRepository extends BDD
     public static function liker($idDeLidee){ // faut voir si y'a un moyen de le recup hors parametre
 
         $request = self::$pdo->prepare('SELECT * FROM contenu INNER JOIN list WHERE id_compte = :idcompte AND libelle = "Like",:idIdee)'); //Faut mettre la requete pour ajouter à la liste des like de l'utilisiateur
-        $request->execute(["idcompte" => $_SESSION["idCompte"], "idIdee"=>$idDeLidee]);
 
         if ($request->execute(["idcompte" => $_SESSION["idCompte"], "idIdee"=>$idDeLidee]) == null ){ //si pas like
             $request = self::$pdo->prepare('INSERT INTO contenu VALUES (Select id_list From list where id_compte = :idcompte AND libelle = "Like",:idIdee)'); //Faut mettre la requete pour ajouter à la liste des like de l'utilisiateur
