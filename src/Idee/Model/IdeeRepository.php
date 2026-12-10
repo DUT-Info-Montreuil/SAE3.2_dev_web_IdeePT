@@ -57,4 +57,19 @@ class IdeeRepository extends BDD
         return $themetag;
     }
 
+    public static function liker($idDeLidee){ // faut voir si y'a un moyen de le recup hors parametre
+        $request = self::$pdo->prepare('INSERT INTO contenu VALUES (Select id_list From list where id_compte = :idcompte AND libelle = "Like",:idIdee)'); //Faut mettre la requete pour ajouter à la liste des like de l'utilisiateur
+        $request->execute(["idcompte" => $_SESSION["idCompte"], "idIdee"=>$idDeLidee]);
+
+        /*  rappel de la table list
+        CREATE TABLE liste (
+	    id_liste integer primary key autoincrement,
+	    libelle varchar(50) not null,
+	    id_compte integer,
+	    constraint liste_id_compte_fk foreign key (id_compte) references compte(id_compte) ON DELETE CASCADE
+        */
+
+
+    }
+
 }

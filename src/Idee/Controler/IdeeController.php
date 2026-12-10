@@ -15,4 +15,16 @@ class IdeeController
         $this->vue->afficher($this->repository->getThemeTag(), $this->repository->pacourirTheme());
     }
 
+    public function like() {
+
+        if (isset($_POST['id'])) {
+
+            $this->repository->liker($_POST['id']);
+
+        }
+
+        header('Location: index.php');
+        exit;
+    }
+
 }

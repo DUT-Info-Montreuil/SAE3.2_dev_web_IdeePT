@@ -43,15 +43,13 @@
 
 }
 
-public function finHtml(): void {
+    public function finHtml(): void {
 
-    echo "
-    </main>
-    </body>
-    </html>
-    ";
-
-
-}
+        echo "
+        </main>
+        </body>
+        </html>
+        ";
+    }
 
 }

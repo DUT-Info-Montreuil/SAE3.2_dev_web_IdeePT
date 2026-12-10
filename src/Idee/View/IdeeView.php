@@ -59,30 +59,11 @@ class IdeeView
               }
         echo '</article>
             </td>
-            <td>
-              
-            
-            <!-- Le bouton est un form pour pouvoir envoyer un post, et un input pour que ça soti clickable comme un bouton -->
-            
-              <form action="index.php?controller=idee&action=like" method="POST">
+            <td>';
 
-                <input type="hidden" name="jeton" value="<?= e($_SESSION["jeton"]) ?>">
+              $this->afficherLike($idee);
 
-                <input type="hidden" name="id" 
-                value="';
-                    if ($idee !== NULL){
-                        echo $this->getId;
-                    }
-        echo   '">  
-
-                <input
-                    type="image"
-                    src="../ressource/img/like.png"
-                    alt="Like"
-                    width="35"
-                >
-                
-            </td>
+        echo  '</td>
             </tr>
         </table>
         
@@ -132,6 +113,30 @@ class IdeeView
               <button type="submit">Valider le thème</button>
 
           </form>';
+  }
+
+  private function afficherLike(Idee $idee){
+
+      echo '
+            <!-- Le bouton est un form pour pouvoir envoyer un POST -->
+            <form action="index.php?controller=idee&action=like" method="POST">
+
+                <input type="hidden" name="jeton" value="' . e($_SESSION["jeton"]) . '">
+
+                <input type="hidden" name="id" value="' . (($idee !== NULL) ? e($idee->getId()) : '') . '">
+                
+                <!--MANQUE A ENVOYER LE USER VOIR SI CEST POSSIBLE DE LENVOYER DANS LE FORM OU SI CEST RISQUER-->
+
+                <input
+                    type="image"
+                    src="../ressource/img/like.png"
+                    alt="Like"
+                   width="35"
+                >
+
+            </form>
+            ';
+
   }
 
   private function afficherIdee(Idee $idee){
