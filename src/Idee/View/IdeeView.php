@@ -40,10 +40,12 @@ class IdeeView
               </td>
             </tr>
           </table>
-        </header>
+        </header>';
+
+        isset($_POST['theme']) ? var_dump($_POST['theme']) : 'pas de theme';
         
 
-        <div class="formulaireDiv">
+        echo '<div class="formulaireDiv">
 
           
           <form action="index.php?module=idee" method="post">
@@ -119,7 +121,7 @@ class IdeeView
             </td>
             <td>
               <form action="index.php?module=idee&route=detaille" method="post" id="formIdee">
-              <input type="hidden" name="id" value="'.$idee->getIdee.'"/>
+              <input type="hidden" id="id" name="id" value="'.$idee->getId().'"/>
               <article class="idee" onclick="document.getElementById(\'formIdee\').submit()">';
               if ($idee !== NULL){
                 $this->afficherIdee($idee);

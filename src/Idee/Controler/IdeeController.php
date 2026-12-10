@@ -12,10 +12,15 @@ class IdeeController
         if (isset($_POST['theme'])){
             $this->repository->findByThemeAndTag($_POST['theme'],[]);
         }
-        $this->vue->afficherRecherche($this->repository->getThemeTag(), $this->repository->pacourirTheme());
+        $this->vue->afficherRecherche($this->repository->getThemeTag(), $this->repository->pacourirTheme(0));
     }
 
     public function detaille(){
-        $this->vue->ficheDetailleIdee($this->repository->findById(1), []);
+        if (isset($_POST['id'])){
+            $this->vue->ficheDetailleIdee($this->repository->findById($_POST['id']), []);
+        }
+        else{
+            echo 'idée non trouver';
+        }
     }
 }
