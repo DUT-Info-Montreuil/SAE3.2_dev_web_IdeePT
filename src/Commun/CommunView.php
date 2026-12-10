@@ -9,7 +9,7 @@
     <head>
         <meta charset="utf-8">
         <title>IdeePT</title>
-        <link rel="stylesheet" href="/CSS/style.css">
+        <link rel="stylesheet" href="/CSS/main.css">
     </head>
     <body>
     <main>
