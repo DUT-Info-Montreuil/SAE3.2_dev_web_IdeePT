@@ -3,7 +3,7 @@ require_once __DIR__ . '/../../Commun/Xss.php';
 
 class IdeeView 
 {
-  public function afficher(array $themeTag, ?Idee $idee){
+  public function afficherRecherche(array $themeTag, ?Idee $idee){
     echo '<!DOCTYPE html>
     <html lang="fr">
       <head>
@@ -25,7 +25,7 @@ class IdeeView
                 <a href="index.php?module=Accueil" >Accueil</a>
               </td>
               <td>
-                <a href="index.php?module=idee" >Trouver Une Idée</a>
+                <a href="index.php?module=idee&amp;route=recherche" >Trouver Une Idée</a>
               </td>
               <td>
                 <a href="favorie.php">Mes Favories</a>
@@ -119,11 +119,15 @@ class IdeeView
               
             </td>
             <td>
-              <article class="idee">';
+              <form action="index.php?module=idee&route=detaille" method="post" id="formIdee">
+              <input type="hidden" name="id" value="'.$idee->getIdee.'"/>
+              <article class="idee" onclick="document.getElementById(\'formIdee\').submit()">';
               if ($idee !== NULL){
                 $this->afficherIdee($idee);
               }
+              
         echo '</article>
+              </form>
             </td>
             <td>
               <img class="buttonReaction" src="../ressource/img/like.png" alt="like">
@@ -141,4 +145,9 @@ class IdeeView
     echo '<h1>'.e($idee->getTitre()).'</h1>';
     echo '<h3>'.e($idee->getDescription()).'</h3>';
   }
+
+  public function ficheDetailleIdee(Idee $idee, array $avis){
+      $this->afficherIdee($idee);
+  }
 }
+

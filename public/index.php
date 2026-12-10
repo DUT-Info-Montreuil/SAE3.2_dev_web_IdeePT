@@ -15,7 +15,7 @@ require_once __DIR__ . '/../src/Compte/Model/CompteRepository.php';
 require_once __DIR__ . '/../src/Compte/View/CompteView.php';
 require_once __DIR__ . '/../src/Compte/Controller/CompteController.php';
 require_once __DIR__ . '/../src/Compte/CompteRouteur.php';
-require_once __DIR__ . '/../src/Idee/Controler/IdeeController.php';
+require_once __DIR__ . '/../src/Idee/IdeeRouteur.php';
 require_once __DIR__ . '/../src/Accueil/Controler/AccueilController.php';
 
 Csrf::jeton();
@@ -23,12 +23,12 @@ Csrf::jeton();
 $module = isset($_GET['module']) ? $_GET['module'] : 'idee';
 
 if ($module === 'compte') {
-	$compteRouteur = new CompteRouteur(new CompteController(new CompteRepository(), new CompteView()));
-	$compteRouteur->router();
+	$Routeur = new CompteRouteur(new CompteController(new CompteRepository(), new CompteView()));
+	$Routeur->router();
 }
 elseif ($module=== 'idee') {
-    $controler = new IdeeController(new IdeeRepository(), new IdeeView());
-    $controler->afficher();
+    $Routeur = new IdeeRouteur(new IdeeController(new IdeeRepository(), new IdeeView()));
+	$Routeur->router();
 }
 elseif ($module=== 'Accueil') {
     $controler = new AccueilController(new AccueilView());
