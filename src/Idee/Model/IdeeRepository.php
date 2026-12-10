@@ -4,12 +4,10 @@ require_once __DIR__ . '/Idee.php';
 
 class IdeeRepository extends BDD
 {
-    private $resulta;
     private $themeTag;
 
     public function __construct(){
         parent::__construct();
-        $this->resulta = NULL;
         $this->themeTag = self::tagParTheme();
     }
 
@@ -34,14 +32,16 @@ class IdeeRepository extends BDD
             }
             $requst->execute($param);
         }
-        $this->resulta = $request->fetchall(PDO::FETCH_ASSOC);
+        $_SESSION['resultaIdee'] = $request->fetchall(PDO::FETCH_ASSOC);
     }
 
      public function pacourirTheme(int $nb){
-        if ($this->resulta === NULL || empty($this->resulta)){
+        
+        if (!isset($_SESSION['resultaIdee']) || empty($_SESSION['resultaIdee'])){
+            var_dump($_SESSION['resultaIdee']);
             $ligne = false;
         }else{
-            $ligne = $this->resulta[$nb];
+            $ligne = $_SESSION['resultaIdee'][$nb];
         }
         return $ligne === false ? null : Idee::ligne($ligne);
     }
