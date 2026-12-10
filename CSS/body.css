@@ -1,4 +1,74 @@
+/* Base commune IdéePT */
+:root {
+  --accent: #0ea2bd;
+  --accent-dark: #087f96;
+  --ink: #1a1f24;
+  --heading: #485664;
+  --muted: #718096;
+  --line: #e8edf1;
+  --surface: #ffffff;
+  --page: #f7f9fb;
+  --shadow: 0 12px 35px rgba(30, 55, 75, .08);
+}
+
+html { scroll-behavior: smooth; }
+
 body {
-    margin: 0;
-    padding: 0;
+  min-height: 100vh;
+  margin: 0;
+  color: var(--ink);
+  background: var(--page);
+  font-family: "Roboto", "Segoe UI", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin-top: 0;
+  color: var(--heading);
+  font-family: "Source Sans Pro", "Segoe UI", sans-serif;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+h1 { font-size: clamp(1.8rem, 3vw, 2.65rem); }
+h2 { font-size: clamp(1.45rem, 2.5vw, 2rem); }
+h3 { font-size: 1.2rem; }
+
+p { color: #5e6b76; }
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  transition: color .2s ease;
+}
+a:hover { color: var(--accent-dark); }
+
+img { max-width: 100%; }
+
+button, input, select, textarea { font: inherit; }
+
+button {
+  border: 0;
+  border-radius: 6px;
+  padding: 11px 22px;
+  color: #fff;
+  background: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+button:hover {
+  background: var(--accent-dark);
+  box-shadow: 0 7px 18px rgba(14,162,189,.2);
+  transform: translateY(-1px);
+}
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid rgba(14,162,189,.25);
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  body { font-size: 15px; }
 }

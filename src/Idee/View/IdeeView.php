@@ -12,6 +12,7 @@ class IdeeView
         <link rel="stylesheet" href="../CSS/header.css" />
         <link rel="stylesheet" href="../CSS/body.css" />
         <link rel="stylesheet" href="../CSS/recherche.css" />
+        <link rel="stylesheet" href="../CSS/main.css" />
       </head>
       <body>
         <header>
@@ -33,10 +34,10 @@ class IdeeView
                 <a href="mesPropositions.php">Mes Propositions</a>
               </td>
               <td>
-                <a href="login.php">Se connecter/profile[actuel login]</a>
+                <a href="index.php?module=compte&amp;route=formulaire_connexion">Se connecter/profile[actuel login]</a>
               </td>
               <td>
-                <a href="profil.php">Se connecter/profile</a>
+                <a href="index.php?module=compte&amp;route=formulaire_connexion">Se connecter/profile</a>
               </td>
             </tr>
           </table>
@@ -149,3 +150,4 @@ class IdeeView
       $this->afficherIdee($idee);
   }
 }
+

@@ -9,6 +9,8 @@ class AccueilView
         <title>IdeePT</title>
         <link rel="stylesheet" href="../CSS/header.css" />
         <link rel="stylesheet" href="../CSS/body.css" />
+        <link rel="stylesheet" href="../CSS/main.css">
+        <link rel="stylesheet" href="../CSS/recherche.css">
       </head>
       <body>
         <header>
