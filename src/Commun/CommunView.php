@@ -9,7 +9,10 @@
     <head>
         <meta charset="utf-8">
         <title>IdeePT</title>
-        <link rel="stylesheet" href="/CSS/main.css">
+        <link rel="stylesheet" href="../CSS/header.css" />  <!--ça serai bien que le css fonctionne avec un seul fichier ;)-->
+        <link rel="stylesheet" href="../CSS/body.css" />
+        <link rel="stylesheet" href="../CSS/recherche.css" />
+        <link rel="stylesheet" href="../CSS/main.css" />
     </head>
     <body>
     <main>
