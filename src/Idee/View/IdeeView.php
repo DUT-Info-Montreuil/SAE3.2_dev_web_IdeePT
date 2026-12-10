@@ -3,7 +3,7 @@ require_once __DIR__ . '/../../Commun/Xss.php';
 
 class IdeeView 
 {
-  public function afficherRecherche(array $themeTag, ?Idee $idee){
+  public function afficherRecherche(array $themeTag, ?Idee $idee, int $emplacement){
     echo '<!DOCTYPE html>
     <html lang="fr">
       <head>
@@ -43,7 +43,6 @@ class IdeeView
           </table>
         </header>';
 
-        isset($_POST['theme']) ? var_dump($_POST['theme']) : 'pas de theme';
         
 
         echo '<div class="formulaireDiv">
@@ -120,11 +119,14 @@ class IdeeView
               </table>      
               
             </td>
-            <td>
+            <td>';
+            if ($idee !== NULL){
+            echo '
               <form action="index.php?module=idee&route=detaille" method="post" id="formIdee">
               <input type="hidden" id="id" name="id" value="'.$idee->getId().'"/>
+              <input type="hidden" id="emplacement" name="emplacement" value="'.$emplacement.'"/>
               <article class="idee" onclick="document.getElementById(\'formIdee\').submit()">';
-              if ($idee !== NULL){
+              
                 $this->afficherIdee($idee);
               }
               
@@ -150,6 +152,8 @@ class IdeeView
 
   public function ficheDetailleIdee(Idee $idee, array $avis){
       $this->afficherIdee($idee);
+      $emplacement = isset($_POST['emplacement'])? $_POST['emplacement']: 0;
+      echo '<a href="index.php?module=idee&route=recherche&emplacement='.$emplacement.'"> retour </a>';
   }
 }
 
