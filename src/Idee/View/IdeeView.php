@@ -34,10 +34,10 @@ class IdeeView
                 <a href="mesPropositions.php">Mes Propositions</a>
               </td>
               <td>
-                <a href="login.php">Se connecter/profile[actuel login]</a>
+                <a href="index.php?module=compte&amp;route=formulaire_connexion">Se connecter/profile[actuel login]</a>
               </td>
               <td>
-                <a href="profil.php">Se connecter/profile</a>
+                <a href="index.php?module=compte&amp;route=formulaire_connexion">Se connecter/profile</a>
               </td>
             </tr>
           </table>
