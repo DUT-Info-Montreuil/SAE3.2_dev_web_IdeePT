@@ -8,7 +8,25 @@ require_once __DIR__ . '/../../Commun/CommunView.php';
 class CompteView
 {
 
+    private CommunView $CommunView;
 
+    public function __construct()
+    {
+        $this->CommunView = new CommunView();
+    }
+
+    private function lien(string $module, string $route, string $texte): void // la méthode lien à été faite par v je ne sais pas pk elle avait été sup
+    {
+        echo '<a href="index.php?module=' . e($module) . '&amp;route=' . e($route) . '">' . e($texte) . '</a> ';
+    }
+
+    private function boutonPost(string $module, string $route, string $texte): void { // la méthode boutonPost à été faite par v je ne sais pas pk elle avait été sup
+        echo '<form action="index.php?module=' . e($module) . '&amp;route=' . e($route) . '" method="post">
+					<input type="hidden" name="jeton" value="' . e($_SESSION["jeton"]) . '">
+					<button type="submit">' . e($texte) . '</button>
+				</form>
+		';
+    }
 
 
 	public function afficherFormulaireInscription(): void {
