@@ -13,6 +13,21 @@ class IdeeRepository extends BDD
         $this->themeTag = self::tagParTheme();
     }
 
+    public function verifSiLiker(int $id_idee)
+    {
+        $isLike = false;
+        $request = self::$pdo->prepare('SELECT * FROM liste LEFT JOIN contenu using(id_liste) WHERE :idCompte = id_compte AND id_idee = :id_idee ');
+        $request->execute([
+            'idCompte' => $_SESSION['id_compte'],
+            'id_idee' => $id_idee
+        ]);
+        $resulta = $request->fetch(PDO::FETCH_ASSOC);
+        if($resulta===null){
+            return false;
+        }
+        return true;
+    }
+
     public function getThemeTag(){return $this->themeTag;}
     
 
@@ -32,7 +47,7 @@ class IdeeRepository extends BDD
             foreach ($tag as $i => $valeur){
                 $param['tag'.$i] = $valeur;
             }
-            $requst->execute($param);
+            $request->execute($param);
         }
         $this->resulta = $request->fetchall(PDO::FETCH_ASSOC);
     }
@@ -43,7 +58,7 @@ class IdeeRepository extends BDD
         }else{
             $ligne = $this->resulta[$nb];
         }
-        return $ligne === false ? null : Idee::ligne($ligne);
+        return $ligne === false ? null : Idee::ligne($ligne,$ligne['id_idee']);
     }
 
 
@@ -51,7 +66,7 @@ class IdeeRepository extends BDD
         $requeste =  self::$pdo->prepare('SELECT id_idee, titre, description From idee where id_idee = :id;');
         $requeste->execute(['id' => $id]);
         $ligne = $requeste->fetch(PDO::FETCH_ASSOC);
-        return $ligne === false ? null : Idee::ligne($ligne);
+        return $ligne === false ? null : Idee::ligne($ligne,$this->verifSiLiker($id));
     }
     
 

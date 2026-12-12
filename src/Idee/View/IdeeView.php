@@ -15,6 +15,12 @@ class IdeeView
 
         $this->communView->debutHtml();
 
+        if (empty($_SESSION['id_compte'])) {
+            echo "Vide ouinvalide";
+        } else {
+            echo "Id : " . $_SESSION['id_compte'];
+        }
+
         $this->afficherFormulaireCritere($themeTag);
         echo'
 
