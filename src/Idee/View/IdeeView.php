@@ -137,17 +137,23 @@ class IdeeView
                 
                 <input type="hidden" name="theme" value="' . e($_POST["theme"] ?? "") . '">
                 
-                <!--MANQUE A ENVOYER LE USER VOIR SI CEST POSSIBLE DE LENVOYER DANS LE FORM OU SI CEST RISQUER-->
-
-                <input
+                <!--MANQUE A ENVOYER LE USER VOIR SI CEST POSSIBLE DE LENVOYER DANS LE FORM OU SI CEST RISQUER--> ';
+      if($idee->getisLike()){
+          echo'<input
                     type="image"
                     src="../ressource/img/like.png"
                     alt="Like"
                    width="35"
-                >
-
-            </form>
-            ';
+                >';
+      }else{
+          echo'<input
+                    type="image"
+                    src="../ressource/img/like-actif.png"
+                    alt="Like"
+                   width="35"
+                >';
+      }
+      echo '</form>';
 
   }
 
