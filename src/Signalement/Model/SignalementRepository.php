@@ -46,7 +46,7 @@ class SignalementRepository extends BDD
 		]);
 	}
 
-	public function findAll(): array
+	public function findAll(?string $statut = null): array
 	{
 		$requete = self::$pdo->query('SELECT * FROM Signalement ORDER BY date');
 		$signalments = [];
