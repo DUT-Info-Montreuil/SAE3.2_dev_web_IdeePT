@@ -30,6 +30,10 @@ class IdeeRouteur
                 break;
             case 'ajouter':
                 $this->controller->ajout();
+                break;
+            case 'ideeCree':
+                $this->controller->ideeCree();
+                break;
             default:
 				http_response_code(404);
 				break;

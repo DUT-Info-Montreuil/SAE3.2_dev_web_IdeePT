@@ -32,7 +32,7 @@
                     <a href="index.php?module=Favorie">Mes Favories</a>
                 </td>
                 <td>
-                    <a href="index.php?module=MesPropositions">Mes Propositions</a>
+                    <a href="index.php?module=idee&route=ideeCree">Mes Propositions</a>
                 </td>
                 <td>
                     <a href="index.php?module=compte&amp;route=formulaire_connexion">Se connecter/profile[actuel login]</a>

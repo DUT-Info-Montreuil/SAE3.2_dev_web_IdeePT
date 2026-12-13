@@ -65,13 +65,11 @@ class IdeeView
             echo '
             <form action="index.php?module=idee&route=detaille" method="post" id="formIdee">
               <input type="hidden" id="id" name="id" value="'.$idee->getId().'"/>
-              <input type="hidden" id="emplacement" name="emplacement" value="'.$emplacement.'"/>
-              <article class="idee" onclick="document.getElementById(\'formIdee\').submit()">';
-
+              <input type="hidden" id="emplacement" name="emplacement" value="'.$emplacement.'"/>';
                 $this->afficherIdee($idee);
               }
 
-        echo '</article>
+        echo '
               </form>
             </td>
             <td>';
@@ -168,8 +166,10 @@ class IdeeView
 
 
   private function afficherIdee(Idee $idee){
+    echo '<article class="idee" onclick="document.getElementById(\'formIdee\').submit()">';
     echo '<h1>'.e($idee->getTitre()).'</h1>';
     echo '<h3>'.e($idee->getDescription()).'</h3>';
+    echo '</article>';
   }
 
   public function ficheDetailleIdee(Idee $idee, array $avis){
@@ -178,9 +178,12 @@ class IdeeView
       echo '<a href="index.php?module=idee&route=recherche&emplacement='.$emplacement.'"> retour </a>';
   }
 
-  public function ajouterIdee(Compte $compte, array $themeTag){
+  public function ajouterIdee(int $compte, array $themeTag){
+    $this->communView->debutHtml();
       echo
-      '<form action="index.php?module=idee&route=ajouter" method="post">
+      '<div class="formulaireDiv">
+        <form action="index.php?module=idee&route=ajouter" method="post">
+            <label for="theme">Choisir un thème :</label>
             <select id="theme" name="theme" required>
                   <option value="" disabled selected>-- Sélectionner un thème --</option>';
                   foreach($themeTag as $theme => $listetag){
@@ -191,9 +194,25 @@ class IdeeView
               <input type="text" id="titre" name="titre" required/>
               <label for="description">description</label>
               <textarea type="text" id="description" name="description" required/> </textarea>
-              <input type="hidden" id="createur" name="createur" value="'.e($compte->getId()).'"/> 
+              <input type="hidden" id="createur" name="createur" value="'.e($compte).'"/> 
               <input type="hidden" id="jeton" name="jeton" value="'.e($_SESSION['jeton']).'"/>
-              <input type="submit"/>';
+              <input type="submit"/>
+      </div>'  ;
+    $this->communView->finHtml();
   }
+
+  public function ideeCree(array $idees){
+    $this->communView->debutHtml();
+    echo '
+      <div>
+        <a href="index.php?module=idee&route=formulaireAjout"> Nouvelle Idee </a>';
+        foreach($idees as $idee){
+           $this->afficherIdee($idee);
+        }
+    echo '
+      </div>';
+      $this->communView->finHtml();
+  }
+
 }
 
