@@ -1,6 +1,8 @@
 <?php
 require_once __DIR__ . '/../../Commun/Xss.php';
 require_once __DIR__ . '/../../Commun/CommunView.php';
+require_once __DIR__ . '/../../Compte/Model/Compte.php';
+
 
 class IdeeView 
 {
@@ -174,6 +176,24 @@ class IdeeView
       $this->afficherIdee($idee);
       $emplacement = isset($_POST['emplacement'])? $_POST['emplacement']: 0;
       echo '<a href="index.php?module=idee&route=recherche&emplacement='.$emplacement.'"> retour </a>';
+  }
+
+  public function ajouterIdee(Compte $compte, array $themeTag){
+      echo
+      '<form action="index.php?module=idee&route=ajouter" method="post">
+            <select id="theme" name="theme" required>
+                  <option value="" disabled selected>-- Sélectionner un thème --</option>';
+                  foreach($themeTag as $theme => $listetag){
+                    echo '<option value="'.e($theme).'">'.e($theme).'</option>';
+                  }
+      echo '</select>
+              <label for="titre">Titre</label>
+              <input type="text" id="titre" name="titre" required/>
+              <label for="description">description</label>
+              <textarea type="text" id="description" name="description" required/> </textarea>
+              <input type="hidden" id="createur" name="createur" value="'.e($compte->getId()).'"/> 
+              <input type="hidden" id="jeton" name="jeton" value="'.e($_SESSION['jeton']).'"/>
+              <input type="submit"/>';
   }
 }
 

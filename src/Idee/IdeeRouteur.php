@@ -25,6 +25,11 @@ class IdeeRouteur
             case 'detaille':
                 $this->controller->detaille();
                 break;
+            case 'formulaireAjout':
+                $this->controller->formulaireAjout();
+                break;
+            case 'ajouter':
+                $this->controller->ajout();
             default:
 				http_response_code(404);
 				break;

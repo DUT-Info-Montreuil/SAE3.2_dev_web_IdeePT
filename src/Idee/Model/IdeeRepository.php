@@ -23,6 +23,13 @@ class IdeeRepository extends BDD
     }
 
     public function getThemeTag(){return $this->themeTag;}
+
+    public function findIdTheme(String $nomTheme){
+        $request = self::$pdo->prepare('SELECT id_theme FROM theme WHERE nom = :nomTheme;');
+        $request->execute(['nomTheme' => $nomTheme]);
+        $result = $request->fetch(PDO::FETCH_ASSOC);
+        return $result === false ? null : $result['id_theme']; 
+    }
     
 
     public function findByThemeAndTag(string $theme, array $tag)
@@ -78,6 +85,7 @@ class IdeeRepository extends BDD
         }
         return $themetag;
     }
+
 
     public static function liker($idDeLidee){ // faut voir si y'a un moyen de le recup hors parametre
 
@@ -145,6 +153,11 @@ class IdeeRepository extends BDD
 	    constraint liste_id_compte_fk foreign key (id_compte) references compte(id_compte) ON DELETE CASCADE
         */
 
+
+
+    public function ajout(String $titre, String $descr,  int $createur, int $theme){
+         $request = self::$pdo->prepare('INSERT INTO Idee(titre, description, createur, id_theme) VALUES (:titre, :descr, :createur, :theme); ');
+         $request->execute(['titre'=>$titre,'descr'=>$descr,'createur'=>$createur,'theme'=>$theme]);
 
     }
 
