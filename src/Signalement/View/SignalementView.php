@@ -1,49 +1,14 @@
 <?php
 
+require_once __DIR__ . '/../../Commun/Vue.php';
 require_once __DIR__ . '/../Model/Signalement.php';
-require_once __DIR__ . '/../../Commun/Xss.php';
 
-class SignalementView
+class SignalementView extends Vue
 {
 
-	private function debutHtml(string $titre): void {
-		echo '<!doctype html>
-				<html lang="fr">
-					<head>
-					<meta charset="utf-8">
-					<title>' . e($titre) . '</title>
-					</head>
-					<body>
-		';
-	}
-
-	private function finHtml(): void {
-		echo '</main>
-			</body>
-			</html>
-		';
-	}
-
-	public function afficherErreur(string $message, string $urlRetour): void
+	public function afficherFormulaire(array $idee, array $contexte = []): void
 	{
-		$this->debutHtml('Erreur');
-		echo '<p>' . e($message) . '</p>';
-		echo '<p><a href="' . e($urlRetour) . '">Retour</a></p>';
-		$this->finHtml();
-	}
-
-	public function afficherMessage(string $titre, string $message, string $urlRetour): void
-	{
-		$this->debutHtml($titre);
-		echo '<p>' . e($message) . '</p>';
-		echo '<p><a href="' . e($urlRetour) . '">Retour aux idées</a></p>';
-		$this->finHtml();
-	}
-
-	/** @param array{id_idee: int|string, titre: string} $idee */
-	public function afficherFormulaire(array $idee): void
-	{
-		$this->debutHtml('Signaler une idée');
+		$this->debutContenu();
 		echo '<h1>Signaler une idée</h1>
 				<p>Idée concernée : <strong>' . e($idee['titre']) . '</strong></p>
 				<form action="index.php?module=signalement&amp;route=signaler" method="post">
@@ -68,12 +33,12 @@ class SignalementView
 				</form>
 				<p><a href="index.php?module=idee">Annuler</a></p>
 		';
+		$this->afficherPage('Signaler une idée', $contexte);
 	}
 
-	/** @param Signalement[] $signalements */
-	public function afficherListe(array $signalements, ?string $filtre, int $nbEnAttente): void
+	public function afficherListe(array $signalements, ?string $filtre, int $nbEnAttente, array $contexte = []): void
 	{
-		$this->debutHtml('Signalements');
+		$this->debutContenu();
 		echo '<h1>Signalements</h1>
 			<p>Signalements à traiter : ' . $nbEnAttente . '</p>
 			<p>Filtrer : <a href="index.php?module=signalement&amp;route=liste">Tous</a>
@@ -117,8 +82,8 @@ class SignalementView
 				</form>
 			</section>
 				';
-			echo '<p><a href="index.php?module=compte&amp;route=admin">Retour</a></p>';
-			$this->finHtml();
 		}
+		echo '<p><a href="index.php?module=compte&amp;route=admin">Retour</a></p>';
+		$this->afficherPage('Signalements', $contexte);
 	}
 }
