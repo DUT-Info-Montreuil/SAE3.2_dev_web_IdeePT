@@ -11,7 +11,7 @@ class IdeeView
         $this->communView = new CommunView();
     }
 
-    public function afficherRecherche(array $themeTag, ?Idee $idee){
+    public function afficherRecherche(array $themeTag, ?Idee $idee, int $emplacement){
 
         $this->communView->debutHtml();
 
@@ -58,13 +58,16 @@ class IdeeView
               </table>      
               
             </td>
-            <td>
-              <form action="index.php?module=idee&route=detaille" method="post" id="formIdee">
+            <td>';
+              if ($idee !== NULL){
+            echo '
+            <form action="index.php?module=idee&route=detaille" method="post" id="formIdee">
               <input type="hidden" id="id" name="id" value="'.$idee->getId().'"/>
+              <input type="hidden" id="emplacement" name="emplacement" value="'.$emplacement.'"/>
               <article class="idee" onclick="document.getElementById(\'formIdee\').submit()">';
-        if ($idee !== NULL){
-            $this->afficherIdee($idee);
-        }
+
+                $this->afficherIdee($idee);
+              }
 
         echo '</article>
               </form>
@@ -168,6 +171,8 @@ class IdeeView
 
   public function ficheDetailleIdee(Idee $idee, array $avis){
       $this->afficherIdee($idee);
+      $emplacement = isset($_POST['emplacement'])? $_POST['emplacement']: 0;
+      echo '<a href="index.php?module=idee&route=recherche&emplacement='.$emplacement.'"> retour </a>';
   }
 }
 
