@@ -3,7 +3,7 @@ INSERT INTO role (libelle) VALUES
 ('Utilisateur');
 
 INSERT INTO compte (pseudo, mail, mdp, id_role) VALUES
-('admin',  'admin@ideept.fr', 'admin', 1);
+('admin',  'admin@ideept.fr', '$2y$12$5uOI/xNta77K8LZhuECmzOxQCRt1uyNMsCrmRCndJqha.kePS2HjG', 1);
 
 INSERT INTO theme (nom) VALUES
 ('Projet SAÉ'),

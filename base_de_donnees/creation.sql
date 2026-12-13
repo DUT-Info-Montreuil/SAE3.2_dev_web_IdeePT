@@ -46,6 +46,7 @@ CREATE TABLE signalement (
 	id_compte integer not null,
 	id_idee integer not null,
 	motif text,
+	statut varchar(255) default 'En attente',
 	date_signalement timestamp default current_timestamp,
 	primary key (id_compte, id_idee),
 	constraint signalement_id_compte_fk foreign key (id_compte) references compte(id_compte) ON DELETE CASCADE,
