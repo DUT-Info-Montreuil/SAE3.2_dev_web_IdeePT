@@ -90,7 +90,7 @@ class IdeeRepository extends BDD
 
             $request = self::$pdo->prepare('SELECT liste.id_liste FROM contenu INNER JOIN liste WHERE id_compte = :idcompte AND libelle = :libelle AND id_idee =:id_idee '); //Faut mettre la requete pour ajouter à la liste des like de l'utilisiateur
             $request->execute(["idcompte" => $_SESSION["id_compte"], "libelle"=>"Like", "id_idee"=>$idDeLidee]);
-            $estCeLike = $request->fetch(PDO::FETCH_ASSOC);
+            $estCeLike = $request->fetchAll(PDO::FETCH_ASSOC);
 
             $request = self::$pdo->prepare('SELECT liste.id_liste FROM liste WHERE id_compte = :idcompte AND libelle = :libelle '); //Faut mettre la requete pour ajouter à la liste des like de l'utilisiateur
             $request->execute(["idcompte" => $_SESSION["id_compte"], "libelle"=>"Like"]);
@@ -98,14 +98,28 @@ class IdeeRepository extends BDD
 
             var_dump($estCeLike);
             var_dump($id_liste_like);
-            if ($estCeLike){ //si pas like
+
+            if(!$id_liste_like){
+                $request = self::$pdo->prepare(
+                    'INSERT INTO liste (libelle,id_compte) VALUES (:libelle,:id_compte)'
+                );
+                $request->execute(["libelle"=>"Like","id_compte" => $_SESSION["id_compte"]]);
+
+                $request = self::$pdo->prepare('SELECT liste.id_liste FROM liste WHERE id_compte = :idcompte AND libelle = :libelle '); //Faut mettre la requete pour ajouter à la liste des like de l'utilisiateur
+                $request->execute(["idcompte" => $_SESSION["id_compte"], "libelle"=>"Like"]);
+                $id_liste_like = $request->fetch(PDO::FETCH_ASSOC);
+            }
+
+            var_dump(empty($estCeLike));
+            var_dump($estCeLike);
+            if (empty($estCeLike)){ //si pas like
 
                 $request = self::$pdo->prepare(
                     'INSERT INTO contenu (id_liste,id_idee) VALUES (:$id_liste_like,:id_idee)'
                 );
 
                 $request->execute([
-                    '$id_liste_like' => $id_liste_like,
+                    '$id_liste_like' => $id_liste_like['id_liste'],
                     'id_idee' => $idDeLidee
                 ]);
 
@@ -113,9 +127,9 @@ class IdeeRepository extends BDD
 
             }else{ //si déjà like il faut enlevé le like
 
-                $request = self::$pdo->prepare('DELETE FROM contenu WHERE id_liste = :$id_liste_like AND id_idee = :id_idee '); //Faut mettre la requete pour ajouter à la liste des like de l'utilisiateur
+                $request = self::$pdo->prepare('DELETE FROM contenu WHERE id_liste = :id_liste_like AND id_idee = :id_idee '); //Faut mettre la requete pour ajouter à la liste des like de l'utilisiateur
                 $request->execute([
-                    '$id_liste_like' => $id_liste_like,
+                    'id_liste_like' => $id_liste_like['id_liste'],
                     'id_idee' => $idDeLidee
                 ]);
                 error_log("ça enleve like !");
