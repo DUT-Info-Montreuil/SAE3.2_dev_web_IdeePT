@@ -16,7 +16,7 @@ class CompteController
 		}
 	}
 
-	private function compteConnecte(): ?Compte
+	public function compteConnecte(): ?Compte
 	{
 		$id = $_SESSION['id_compte'] ?? null;
 		return is_int($id) ? $this->repository->findById($id) : null;

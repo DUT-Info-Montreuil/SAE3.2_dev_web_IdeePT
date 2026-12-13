@@ -12,6 +12,13 @@ class IdeeRepository extends BDD
     }
 
     public function getThemeTag(){return $this->themeTag;}
+
+    public function findIdTheme(String $nomTheme){
+        $request = self::$pdo->prepare('SELECT id_theme FROM theme WHERE nom = :nomTheme;');
+        $request->execute(['nomTheme' => $nomTheme]);
+        $result = $request->fetch(PDO::FETCH_ASSOC);
+        return $result === false ? null : $result['id_theme']; 
+    }
     
 
     public function findByThemeAndTag(string $theme, array $tag)
@@ -30,7 +37,7 @@ class IdeeRepository extends BDD
             foreach ($tag as $i => $valeur){
                 $param['tag'.$i] = $valeur;
             }
-            $requst->execute($param);
+            $request->execute($param);
         }
         $_SESSION['resultaIdee'] = $request->fetchall(PDO::FETCH_ASSOC);
     }
@@ -48,9 +55,9 @@ class IdeeRepository extends BDD
 
 
     public function findById(int $id){
-        $requeste =  self::$pdo->prepare('SELECT id_idee, titre, description From idee where id_idee = :id;');
-        $requeste->execute(['id' => $id]);
-        $ligne = $requeste->fetch(PDO::FETCH_ASSOC);
+        $request =  self::$pdo->prepare('SELECT id_idee, titre, description From idee where id_idee = :id;');
+        $request->execute(['id' => $id]);
+        $ligne = $request->fetch(PDO::FETCH_ASSOC);
         return $ligne === false ? null : Idee::ligne($ligne);
     }
     
@@ -66,6 +73,11 @@ class IdeeRepository extends BDD
             $ligne = $request->fetch(PDO::FETCH_ASSOC);
         }
         return $themetag;
+    }
+
+    public function ajout(String $titre, String $descr,  int $createur, int $theme){
+         $request = self::$pdo->prepare('INSERT INTO Idee(titre, description, createur, id_theme) VALUES (:titre, :descr, :createur, :theme); ');
+         $request->execute(['titre'=>$titre,'descr'=>$descr,'createur'=>$createur,'theme'=>$theme]);
     }
 
 }
