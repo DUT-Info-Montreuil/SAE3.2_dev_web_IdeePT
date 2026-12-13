@@ -85,15 +85,46 @@ class IdeeRepository extends BDD
 
     public static function liker($idDeLidee){ // faut voir si y'a un moyen de le recup hors parametre
 
-        $request = self::$pdo->prepare('SELECT * FROM contenu INNER JOIN list WHERE id_compte = :idcompte AND libelle = "Like",:idIdee)'); //Faut mettre la requete pour ajouter à la liste des like de l'utilisiateur
 
-        if ($request->execute(["idcompte" => $_SESSION["idCompte"], "idIdee"=>$idDeLidee]) == null ){ //si pas like
-            $request = self::$pdo->prepare('INSERT INTO contenu VALUES (Select id_list From list where id_compte = :idcompte AND libelle = "Like",:idIdee)'); //Faut mettre la requete pour ajouter à la liste des like de l'utilisiateur
-            $request->execute(["idcompte" => $_SESSION["idCompte"], "idIdee"=>$idDeLidee]);
-        }else{ //si déjà like
-            $request = self::$pdo->prepare('DELETE FROM contenu VALUES (Select id_list From list where id_compte = :idcompte AND libelle = "Like",:idIdee)'); //Faut mettre la requete pour ajouter à la liste des like de l'utilisiateur
-            $request->execute(["idcompte" => $_SESSION["idCompte"], "idIdee"=>$idDeLidee]);
+        if(isset($_SESSION["id_compte"])){
+
+            $request = self::$pdo->prepare('SELECT liste.id_liste FROM contenu INNER JOIN liste WHERE id_compte = :idcompte AND libelle = :libelle AND id_idee =:id_idee '); //Faut mettre la requete pour ajouter à la liste des like de l'utilisiateur
+            $request->execute(["idcompte" => $_SESSION["id_compte"], "libelle"=>"Like", "id_idee"=>$idDeLidee]);
+            $estCeLike = $request->fetch(PDO::FETCH_ASSOC);
+
+            $request = self::$pdo->prepare('SELECT liste.id_liste FROM liste WHERE id_compte = :idcompte AND libelle = :libelle '); //Faut mettre la requete pour ajouter à la liste des like de l'utilisiateur
+            $request->execute(["idcompte" => $_SESSION["id_compte"], "libelle"=>"Like"]);
+            $id_liste_like = $request->fetch(PDO::FETCH_ASSOC);
+
+            var_dump($estCeLike);
+            var_dump($id_liste_like);
+            if ($estCeLike){ //si pas like
+
+                $request = self::$pdo->prepare(
+                    'INSERT INTO contenu (id_liste,id_idee) VALUES (:$id_liste_like,:id_idee)'
+                );
+
+                $request->execute([
+                    '$id_liste_like' => $id_liste_like,
+                    'id_idee' => $idDeLidee
+                ]);
+
+                error_log("ça reussi à like !");
+
+            }else{ //si déjà like il faut enlevé le like
+
+                $request = self::$pdo->prepare('DELETE FROM contenu WHERE id_liste = :$id_liste_like AND id_idee = :id_idee '); //Faut mettre la requete pour ajouter à la liste des like de l'utilisiateur
+                $request->execute([
+                    '$id_liste_like' => $id_liste_like,
+                    'id_idee' => $idDeLidee
+                ]);
+                error_log("ça enleve like !");
+
+            }
+        }else{ // faut envoyé l'utilisateur se connecter
+
         }
+
 
 
         /*  rappel de la table list

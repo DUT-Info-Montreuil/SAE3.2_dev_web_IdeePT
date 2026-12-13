@@ -129,13 +129,15 @@ class IdeeView
 
       echo '
             <!-- Le bouton est un form pour pouvoir envoyer un POST -->
-            <form action="index.php?module=idee&action=like" method="POST">
+            <form action="index.php?module=idee" method="POST">
 
                 <input type="hidden" name="jeton" value="' . e($_SESSION["jeton"]) . '">
 
                 <input type="hidden" name="id" value="' . (($idee !== NULL) ? e($idee->getId()) : '') . '">
                 
                 <input type="hidden" name="theme" value="' . e($_POST["theme"] ?? "") . '">
+                
+                <input type="hidden" name="action" value="like">
                 
                 <!--MANQUE A ENVOYER LE USER VOIR SI CEST POSSIBLE DE LENVOYER DANS LE FORM OU SI CEST RISQUER--> ';
       if($idee->getisLike()){

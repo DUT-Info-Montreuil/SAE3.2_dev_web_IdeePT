@@ -11,6 +11,15 @@ class IdeeRouteur
 
 		switch ($route) {
             case 'recherche':
+                if(isset($_POST['action'])){
+                    error_log("Je suis dans la méthode liker cahhhh !");
+                    switch ($_POST['action']){
+                        case 'like':
+                            error_log("Je suis dans la méthode liker !");
+                            $this->controller->like();
+                            break;
+                    }
+                }
                 $this->controller->afficherRecherche();
                 break;
             case 'detaille':
