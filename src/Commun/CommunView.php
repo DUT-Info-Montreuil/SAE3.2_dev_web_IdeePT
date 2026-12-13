@@ -26,7 +26,7 @@
                     <a href="index.php?module=Accueil" >Accueil</a>
                 </td>
                 <td>
-                    <a href="index.php?module=idee">Trouver Une Idée</a>
+                    <a href="index.php?module=idee&amp;route=recherche">Trouver Une Idée</a>
                 </td>
                 <td>
                     <a href="index.php?module=Favorie">Mes Favories</a>
@@ -35,7 +35,7 @@
                     <a href="index.php?module=MesPropositions">Mes Propositions</a>
                 </td>
                 <td>
-                    <a href="index.php?module=compte">Se connecter/profile[actuel login]</a>
+                    <a href="index.php?module=compte&amp;route=formulaire_connexion">Se connecter/profile[actuel login]</a>
                 </td>
                 <td>
                     <!--<a href=\"profil.php\">Se connecter/profile</a>-->
