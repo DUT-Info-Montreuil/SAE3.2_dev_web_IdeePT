@@ -130,6 +130,7 @@ class IdeeView
 
   private function afficherLike(Idee $idee){
 
+        var_dump($idee->getisLike());
       echo '
             <!-- Le bouton est un form pour pouvoir envoyer un POST -->
             <form action="index.php?module=idee" method="POST">
@@ -143,7 +144,7 @@ class IdeeView
                 <input type="hidden" name="action" value="like">
                 
                 <!--MANQUE A ENVOYER LE USER VOIR SI CEST POSSIBLE DE LENVOYER DANS LE FORM OU SI CEST RISQUER--> ';
-      if($idee->getisLike()){
+      if(!$idee->getisLike()){
           echo'<input
                     type="image"
                     src="../ressource/img/like.png"

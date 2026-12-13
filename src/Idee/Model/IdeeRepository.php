@@ -13,17 +13,13 @@ class IdeeRepository extends BDD
 
     public function verifSiLiker(int $id_idee)
     {
-        $isLike = false;
-        $request = self::$pdo->prepare('SELECT * FROM liste LEFT JOIN contenu using(id_liste) WHERE :idCompte = id_compte AND id_idee = :id_idee ');
+        $request = self::$pdo->prepare('SELECT * FROM liste INNER JOIN contenu using(id_liste) WHERE :idCompte = id_compte AND id_idee = :id_idee ');
         $request->execute([
             'idCompte' => $_SESSION['id_compte'],
             'id_idee' => $id_idee
         ]);
-        $resulta = $request->fetch(PDO::FETCH_ASSOC);
-        if($resulta===null){
-            return false;
-        }
-        return true;
+        $resulta = $request->fetchAll(PDO::FETCH_ASSOC);
+        return Empty($resulta);
     }
 
     public function getThemeTag(){return $this->themeTag;}
@@ -58,7 +54,7 @@ class IdeeRepository extends BDD
         }else{
             $ligne = $_SESSION['resultaIdee'][$nb];
         }
-        return $ligne === false ? null : Idee::ligne($ligne,$ligne['id_idee']);
+        return $ligne === false ? null : Idee::ligne($ligne,$this->verifSiLiker($ligne['id_idee']));
     }
 
 
