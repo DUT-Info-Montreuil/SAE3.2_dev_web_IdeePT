@@ -1,53 +1,95 @@
 <?php
 require_once __DIR__ . '/../../Commun/Xss.php';
+require_once __DIR__ . '/../../Commun/CommunView.php';
 require_once __DIR__ . '/../../Compte/Model/Compte.php';
 
 
 class IdeeView 
 {
-  public function afficherRecherche(array $themeTag, ?Idee $idee, int $emplacement){
-    echo '<!DOCTYPE html>
-    <html lang="fr">
-      <head>
-        <meta charset="utf-8">
-        <title>IdeePT</title>
-        <link rel="stylesheet" href="../CSS/header.css" />
-        <link rel="stylesheet" href="../CSS/body.css" />
-        <link rel="stylesheet" href="../CSS/recherche.css" />
-        <link rel="stylesheet" href="../CSS/main.css" />
-      </head>
-      <body>
-        <header>
-          <table>
-            <tr>
-              <td>
-                <a href="index.php?module=Accueil" ><img src="../ressource/img/gptlogo.png" alt="logo" height="50" class="logo" ></a>
-              </td>
-              <td>
-                <a href="index.php?module=Accueil" >Accueil</a>
-              </td>
-              <td>
-                <a href="index.php?module=idee&amp;route=recherche" >Trouver Une Idée</a>
-              </td>
-              <td>
-                <a href="favorie.php">Mes Favories</a>
-              </td>
-              <td>
-                <a href="mesPropositions.php">Mes Propositions</a>
-              </td>
-              <td>
-                <a href="index.php?module=compte&amp;route=formulaire_connexion">Se connecter/profile[actuel login]</a>
-              </td>
-              <td>
-                <a href="index.php?module=compte&amp;route=formulaire_connexion">Se connecter/profile</a>
-              </td>
-            </tr>
-          </table>
-        </header>';
+
+    private $communView;
+
+    public function __construct(){
+        $this->communView = new CommunView();
+    }
+
+    public function afficherRecherche(array $themeTag, ?Idee $idee, int $emplacement){
+
+        $this->communView->debutHtml();
+
+        if (empty($_SESSION['id_compte'])) {
+            echo "Vide ouinvalide";
+        } else {
+            echo "Id : " . $_SESSION['id_compte'];
+        }
+
+        $this->afficherFormulaireCritere($themeTag);
+        echo'
+
+
+        </div>
+
+
 
         
+        <table>
+          <tr>
+            <td>
+              
+            </td>
+            <td>
+              <img class="buttonReaction" src="../ressource/img/favori.png" alt="mettre en favorie">   <!--jai généré les image avec claud faudra les changé surtous que je pense ça risque d être compiqué à cliquer dessus-->
+            </td>
+            <td>
+              
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <table>
+                <tr>
+                  <td>
+                    <img class="buttonReaction" src="../ressource/img/dislike.png" alt="dislike">
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <img class="buttonReaction" src="../ressource/img/signaler.png" alt="dislike">
+                  </td>
+                </tr>
+              </table>      
+              
+            </td>
+            <td>';
+              if ($idee !== NULL){
+            echo '
+            <form action="index.php?module=idee&route=detaille" method="post" id="formIdee">
+              <input type="hidden" id="id" name="id" value="'.$idee->getId().'"/>
+              <input type="hidden" id="emplacement" name="emplacement" value="'.$emplacement.'"/>
+              <article class="idee" onclick="document.getElementById(\'formIdee\').submit()">';
 
-        echo '<div class="formulaireDiv">
+                $this->afficherIdee($idee);
+              }
+
+        echo '</article>
+              </form>
+            </td>
+            <td>';
+
+        $this->afficherLike($idee);
+
+        echo  '</td>
+          </tr>
+        </table>
+        
+        
+        
+        ';
+        $this->communView->finHtml();
+  }
+
+  private function afficherFormulaireCritere(array $themeTag){
+      echo '<div class="formulaireDiv">
 
           
           <form action="index.php?module=idee" method="post">
@@ -85,67 +127,45 @@ class IdeeView
 
               <button type="submit">Valider le thème</button>
 
-          </form>
-
-
-        </div>
-
-
-
-        
-        <table>
-          <tr>
-            <td>
-              
-            </td>
-            <td>
-              <img class="buttonReaction" src="../ressource/img/favori.png" alt="mettre en favorie">   <!--jai généré les image avec claud faudra les changé surtous que je pense ça risque d être compiqué à cliquer dessus-->
-            </td>
-            <td>
-              
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <table>
-                <tr>
-                  <td>
-                    <img class="buttonReaction" src="../ressource/img/dislike.png" alt="dislike">
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    <img class="buttonReaction" src="../ressource/img/signaler.png" alt="dislike">
-                  </td>
-                </tr>
-              </table>      
-              
-            </td>
-            <td>';
-            if ($idee !== NULL){
-            echo '
-              <form action="index.php?module=idee&route=detaille" method="post" id="formIdee">
-              <input type="hidden" id="id" name="id" value="'.$idee->getId().'"/>
-              <input type="hidden" id="emplacement" name="emplacement" value="'.$emplacement.'"/>
-              <article class="idee" onclick="document.getElementById(\'formIdee\').submit()">';
-              
-                $this->afficherIdee($idee);
-              }
-              
-        echo '</article>
-              </form>
-            </td>
-            <td>
-              <img class="buttonReaction" src="../ressource/img/like.png" alt="like">
-            </td>
-          </tr>
-        </table>
-        
-        
-        
-      </body>
-    </html>';
+          </form>';
   }
+
+  private function afficherLike(Idee $idee){
+
+        var_dump($idee->getisLike());
+      echo '
+            <!-- Le bouton est un form pour pouvoir envoyer un POST -->
+            <form action="index.php?module=idee" method="POST">
+
+                <input type="hidden" name="jeton" value="' . e($_SESSION["jeton"]) . '">
+
+                <input type="hidden" name="id" value="' . (($idee !== NULL) ? e($idee->getId()) : '') . '">
+                
+                <input type="hidden" name="theme" value="' . e($_POST["theme"] ?? "") . '">
+                
+                <input type="hidden" name="action" value="like">
+                
+                <!--MANQUE A ENVOYER LE USER VOIR SI CEST POSSIBLE DE LENVOYER DANS LE FORM OU SI CEST RISQUER--> ';
+      if(!$idee->getisLike()){
+          echo'<input
+                    type="image"
+                    src="../ressource/img/like.png"
+                    alt="Like"
+                   width="35"
+                >';
+      }else{
+          echo'<input
+                    type="image"
+                    src="../ressource/img/like-actif.png"
+                    alt="Like"
+                   width="35"
+                >';
+      }
+      echo '</form>';
+
+  }
+
+
 
   private function afficherIdee(Idee $idee){
     echo '<h1>'.e($idee->getTitre()).'</h1>';

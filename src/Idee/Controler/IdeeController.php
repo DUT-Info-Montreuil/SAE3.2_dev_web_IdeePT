@@ -26,6 +26,16 @@ class IdeeController
         }
     }
 
+    public function like() {
+
+        if (isset($_POST['id'])) {
+
+            $this->repository->liker($_POST['id']);
+
+        }
+    }
+
+
     public function formulaireAjout(){
         $compteController = new CompteController(new CompteRepository(), new CompteView());
         $compte = $compteController->compteConnecte();
@@ -54,4 +64,3 @@ class IdeeController
         exit('idee cree');
 
     }
-}

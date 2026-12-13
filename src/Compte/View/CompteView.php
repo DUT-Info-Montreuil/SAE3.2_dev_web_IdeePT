@@ -3,45 +3,34 @@ require_once __DIR__ . '/../Model/Compte.php';
 require_once __DIR__ . '/../../Commun/Xss.php';
 require_once __DIR__ . '/../../Commun/Csrf.php';
 require_once __DIR__ . '/../../Commun/Autorisation.php';
+require_once __DIR__ . '/../../Commun/CommunView.php';
 
 class CompteView
 {
 
-	private function debutHtml(string $titre): void {
-		echo '<!doctype html>
-				<html lang="fr">
-					<head>
-					<meta charset="utf-8">
-					<title>' . e($titre) . '</title>
-					</head>
-					<body>
-						<main>
-		';
-	}
+    private CommunView $CommunView;
 
-	private function finHtml(): void {
-		echo '</main>
-			</body>
-			</html>
-		';
-	}
+    public function __construct()
+    {
+        $this->CommunView = new CommunView();
+    }
 
-	private function lien(string $module, string $route, string $texte): void
-	{
-		echo '<a href="index.php?module=' . e($module) . '&amp;route=' . e($route) . '">' . e($texte) . '</a> ';
-	}
+    private function lien(string $module, string $route, string $texte): void // la méthode lien à été faite par v je ne sais pas pk elle avait été sup
+    {
+        echo '<a href="index.php?module=' . e($module) . '&amp;route=' . e($route) . '">' . e($texte) . '</a> ';
+    }
 
-	private function boutonPost(string $module, string $route, string $texte): void {
-		echo '<form action="index.php?module=' . e($module) . '&amp;route=' . e($route) . '" method="post">
+    private function boutonPost(string $module, string $route, string $texte): void { // la méthode boutonPost à été faite par v je ne sais pas pk elle avait été sup
+        echo '<form action="index.php?module=' . e($module) . '&amp;route=' . e($route) . '" method="post">
 					<input type="hidden" name="jeton" value="' . e($_SESSION["jeton"]) . '">
 					<button type="submit">' . e($texte) . '</button>
 				</form>
 		';
-	}
+    }
 
 
 	public function afficherFormulaireInscription(): void {
-		$this->debutHtml('Inscription');
+		$this->CommunView->debutHtml('Inscription');
 		echo '<h1>Créer un compte</h1>
 				<form action="index.php?module=compte&route=inscrire" method="post" enctype="multipart/form-data">
 					<input type="hidden" name="jeton" value="' . e($_SESSION["jeton"]) . '">
@@ -55,11 +44,11 @@ class CompteView
 				</form>
 		';
 		$this->lien('compte','formulaire_connexion','J\'ai déjà un compte');
-		$this->finHtml();
+		$this->CommunView->finHtml();
 	}
 
 	public function afficherFormulaireConnexion(): void {
-		$this->debutHtml('Connexion');
+		$this->CommunView->debutHtml('Connexion');
 		echo '<h1>Connexion</h1>
 				<form action="index.php?module=compte&route=connecter" method="post" enctype="multipart/form-data">
 					<input type="hidden" name="jeton" value="' . e($_SESSION["jeton"]) . '">
@@ -72,11 +61,11 @@ class CompteView
 		';
 		$this->lien('compte','formulaire_mot_de_passe_oublie', 'Mot de passe oublié ?');
 		$this->lien('compte','formulaire_inscription', 'Créer un compte');
-		$this->finHtml();
+		$this->CommunView->finHtml();
 	}
 
 	public function afficherFormulaireMotDePasseOublie(): void {
-		$this->debutHtml('Assistance');
+		$this->CommunView->debutHtml('Assistance');
 		echo '<h1>Mot de passe oublié</h1>
 				<form action="index.php?module=compte&route=mot_de_passe_oublie" method="post" enctype="multipart/form-data">
 					<input type="hidden" name="jeton" value="' . e($_SESSION["jeton"]) . '">
@@ -86,11 +75,11 @@ class CompteView
 				</form>
 		';
 		$this->lien('compte','formulaire_connexion', 'Retour');
-		$this->finHtml();
+		$this->CommunView->finHtml();
 	}
 
 	public function afficherFormulaireModification(Compte $compte, String $pageRetour): void {
-		$this->debutHtml('Compte');
+		$this->CommunView->debutHtml('Compte');
 		echo '<h1>Modifier un compte</h1>
 				<form action="index.php?module=compte&amp;route=modifier" method="post">
 					<input type="hidden" name="jeton" value="' . e($_SESSION["jeton"]) . '">
@@ -113,12 +102,12 @@ class CompteView
 					<button type="submit">Supprimer compte</button>
 				</form>
 		';
-		$this->finHtml();
+		$this->CommunView->finHtml();
 	}
 
 	public function afficherGestionRoles(array $comptes, Compte $admin): void {
 		$libelles = [1 => 'Administrateur', 2 => 'Utilisateur'];
-		$this->debutHtml('Gestion compte');
+		$this->CommunView->debutHtml('Gestion compte');
 		echo '<h1>Gestion des comptes</h1>
 		';
 		foreach ($comptes as $compte) {
@@ -148,35 +137,35 @@ class CompteView
 			}
 			echo '</section>';
 			$this->lien('compte',Autorisations::pageConnexion($compte->getRole()), 'Retour');
-		$this->finHtml();
+		$this->CommunView->finHtml();
 		}
 	}
 
 	public function afficherPageAccueil(): void {
-		$this->debutHtml('IdeePT');
+		$this->CommunView->debutHtml('IdeePT');
 		echo '<h1>Bienvenue sur IdéePT</h1>
 		';
 		$this->lien('compte','formulaire_inscription', 'Créer un compte');
 		$this->lien('compte','formulaire_connexion', 'Se connecter');
-		$this->finHtml();
+		$this->CommunView->finHtml();
 	}
 
 	public function afficherPageUtilisateur($compte): void {
-		$this->debutHtml($compte->getPseudo());
+		$this->CommunView->debutHtml($compte->getPseudo());
 		echo '<h1>Bienvenue, utilisateur ' . e($compte->getPseudo()) . '</h1>
 		';
 		$this->lien('compte','formulaire_modification', 'Modifier son compte');
 		$this->boutonPost('compte', 'deconnecter', 'Se déconnecter');
-		$this->finHtml();
+		$this->CommunView->finHtml();
 	}
 
 	public function afficherPageAdmin($compte): void {
-		$this->debutHtml($compte->getPseudo());
+		$this->CommunView->debutHtml($compte->getPseudo());
 		echo '<h1>Bienvenue, utilisateur ' . e($compte->getPseudo()) . '</h1>
 		';
 		$this->lien('compte','gerer_roles', 'Gérer role');
 		$this->lien('compte','formulaire_modification', 'Modifier son compte');
 		$this->boutonPost('compte', 'deconnecter', 'Se déconnecter');
-		$this->finHtml();
+		$this->CommunView->finHtml();
 	}
 }
