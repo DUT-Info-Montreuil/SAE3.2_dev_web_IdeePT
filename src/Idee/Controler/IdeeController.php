@@ -5,9 +5,13 @@ require_once __DIR__ . '/../../Compte/Controller/CompteController.php';
 
 
 
-class IdeeController
+class IdeeController extends Controller
 {
     public function __construct(private IdeeRepository $repository, private IdeeView $vue) {}
+
+	protected function module(): string {return 'compte';}
+
+	protected function vue(): Vue {return $this->vue;}
 
     public function afficherRecherche(){
         $emplacement = isset($_GET['emplacement'])? $_GET['emplacement'] : 0;
@@ -64,3 +68,4 @@ class IdeeController
         exit('idee cree');
 
     }
+}

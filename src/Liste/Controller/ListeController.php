@@ -2,7 +2,6 @@
 
 require_once __DIR__ . '/../../Commun/Csrf.php';
 require_once __DIR__ . '/../../Commun/Autorisation.php';
-require_once __DIR__ . '/../../Compte/Model/CompteRepository.php';
 require_once __DIR__ . '/../Model/ListeRepository.php';
 require_once __DIR__ . '/../View/ListeView.php';
 

@@ -10,9 +10,6 @@ abstract class Controller
 	protected const URL_IDEES = 'index.php?module=idee';
 	private ?Compte $compteConnecte = null;
 
-
-	public function __construct(protected CompteRepository $compteRepository = new CompteRepository()) {}
-
 	abstract protected function module(): string;
 
 	protected function url(string $route = '', array $params = []): string
@@ -48,9 +45,10 @@ abstract class Controller
 	}
 	protected function compteConnecte(): ?Compte
 	{
+		$compteRepository = new CompteRepository();
 		if (!$this->compteConnecte == null) {
 			$id = $_SESSION['id_compte'] ?? null;
-			$this->compteConnecte = is_int($id) ? $this->compteRepository->findById($id) : null;
+			$this->compteConnecte = is_int($id) ? $compteRepository->findById($id) : null;
 		}
 		return $this->compteConnecte;
 	}

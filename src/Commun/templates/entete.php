@@ -9,10 +9,10 @@ $peutModerer = $contexte['peutModerer'] ?? false;
     <table>
         <tr>
             <td>
-            	<a href="index.php?module=Accueil" ><img src="../ressource/img/gptlogo.png" alt="logo" height="50" class="logo" ></a>
+            	<a href="index.php?module=idee" ><img src="../ressource/img/gptlogo.png" alt="logo" height="50" class="logo" ></a>
             </td>
             <td>
-            	<a href="index.php?module=Accueil" >Accueil</a>
+            	<a href="index.php?module=idee" >Accueil</a>
             </td>
             <td>
         		<a href="index.php?module=idee&amp;route=recherche" >Trouver Une Idée</a>

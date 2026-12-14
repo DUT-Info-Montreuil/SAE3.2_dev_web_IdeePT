@@ -153,12 +153,11 @@ class IdeeRepository extends BDD
 	    constraint liste_id_compte_fk foreign key (id_compte) references compte(id_compte) ON DELETE CASCADE
         */
 
-
+    }
 
     public function ajout(String $titre, String $descr,  int $createur, int $theme){
          $request = self::$pdo->prepare('INSERT INTO Idee(titre, description, createur, id_theme) VALUES (:titre, :descr, :createur, :theme); ');
          $request->execute(['titre'=>$titre,'descr'=>$descr,'createur'=>$createur,'theme'=>$theme]);
-
     }
 
 }

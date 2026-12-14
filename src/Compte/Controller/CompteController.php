@@ -9,9 +9,7 @@ require_once __DIR__ . '/../View/CompteView.php';
 
 class CompteController extends Controller
 {
-	public function __construct(CompteRepository $compteRepository, private CompteView $vue) {
-		parent::__construct($compteRepository);
-	}
+	public function __construct(private CompteRepository $compteRepository, private CompteView $vue) {}
 
 	protected function module(): string {return 'compte';}
 
