@@ -36,10 +36,15 @@ class CompteRepository extends BDD
 		$requete->execute(['pseudo' => $compte->getPseudo(),'mail' => $compte->getMail(),'mdp' =>$mdp]);
 	}
 
-	public function modifier(int $id,string $pseudo,string $mail,string $mdp): void {
+	public function modifier(int $id,string $pseudo,string $mail,?string $mdp): void {
 		$compteMail = $this->findByMail($mail);
 		if ($compteMail !== null && $compteMail->getId() !== $id) {
 			die('Cette adresse e-mail est déjà utilisée.');
+		}
+		if ($mdp === null) {
+			$requete = self::$pdo->prepare('UPDATE Compte SET pseudo = :pseudo,mail = :mail WHERE id_compte = :id');
+			$requete->execute(['pseudo' => $pseudo,'mail' => $mail,'id' => $id]);
+			return;
 		}
 		$requete = self::$pdo->prepare('UPDATE Compte SET pseudo = :pseudo,mail = :mail,mdp = :mdp WHERE id_compte = :id');
 		$requete->execute(['pseudo' => $pseudo,'mail' => $mail,'mdp' => password_hash($mdp, PASSWORD_DEFAULT),'id' => $id]);

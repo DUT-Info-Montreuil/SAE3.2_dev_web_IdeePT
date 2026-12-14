@@ -1,4 +1,4 @@
-/* Base commune IdéePT */
+
 :root {
   --accent: #0ea2bd;
   --accent-dark: #087f96;
@@ -15,6 +15,8 @@ html { scroll-behavior: smooth; }
 
 body {
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   margin: 0;
   color: var(--ink);
   background: var(--page);
@@ -23,6 +25,10 @@ body {
   line-height: 1.7;
   -webkit-font-smoothing: antialiased;
 }
+
+main { flex: 1 0 auto; }
+
+footer { margin-top: auto; }
 
 h1, h2, h3, h4, h5, h6 {
   margin-top: 0;
@@ -67,6 +73,18 @@ button:hover {
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
   outline: 3px solid rgba(14,162,189,.25);
   outline-offset: 3px;
+}
+
+
+.message-erreur {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  color: #9b1c1c;
+  background: #fdecec;
+  border: 1px solid #f5c2c2;
+  border-left: 4px solid #d64545;
+  border-radius: 6px;
+  font-weight: 500;
 }
 
 @media (max-width: 600px) {
