@@ -184,7 +184,7 @@ class IdeeView extends Vue
   }
 
   public function ajouterIdee(int $compte, array $themeTag){
-    $this->communView->debutHtml();
+    $this->debutContenu();
       echo
       '<div class="formulaireDiv">
         <form action="index.php?module=idee&route=ajouter" method="post">
@@ -203,11 +203,11 @@ class IdeeView extends Vue
               <input type="hidden" id="jeton" name="jeton" value="'.e($_SESSION['jeton']).'"/>
               <input type="submit"/>
       </div>'  ;
-    $this->communView->finHtml();
+    $this->afficherPage('crée idée');
   }
 
   public function ideeCree(array $idees){
-    $this->communView->debutHtml();
+    $this->debutContenu();
     echo '
       <div>
         <a href="index.php?module=idee&route=formulaireAjout"> Nouvelle Idee </a>';
@@ -216,7 +216,7 @@ class IdeeView extends Vue
         }
     echo '
       </div>';
-      $this->communView->finHtml();
+      $this->afficherPage('idée perso');
   }
 
 }

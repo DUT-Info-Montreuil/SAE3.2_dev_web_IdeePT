@@ -122,7 +122,7 @@ class IdeeRepository extends BDD
             ]);
 
 
-            }else{ //si déjà like il faut enlevé le like
+        }else{ //si déjà like il faut enlevé le like
 
                 $request = self::$pdo->prepare('DELETE FROM contenu WHERE id_liste = :id_liste AND id_idee = :id_idee '); //Faut mettre la requete pour ajouter à la liste des like de l'utilisiateur
                 $request->execute([
@@ -131,21 +131,9 @@ class IdeeRepository extends BDD
                 ]);
                
 
-            }
         }
     }
-
-
-
-        /*  rappel de la table list
-        CREATE TABLE liste (
-	    id_liste integer primary key autoincrement,
-	    libelle varchar(50) not null,
-	    id_compte integer,
-	    constraint liste_id_compte_fk foreign key (id_compte) references compte(id_compte) ON DELETE CASCADE
-        */
-
-    }
+    
 
     public function ajout(String $titre, String $descr,  int $createur, int $theme){
          $request = self::$pdo->prepare('INSERT INTO Idee(titre, description, createur, id_theme) VALUES (:titre, :descr, :createur, :theme); ');
@@ -158,7 +146,7 @@ class IdeeRepository extends BDD
         $requeste->execute(['createur' => $createur]);
         $ligne = $requeste->fetch(PDO::FETCH_ASSOC);
         while($ligne != false){
-            $idees[] = Idee::ligne($ligne,$this->verifSiLiker($ligne['id_idee']));
+            $idees[] = Idee::ligne($ligne,$this->likeOudisLike($ligne['id_idee']),$this->pressentDansListe($ligne['id_idee'], "Favori"));
             $ligne = $requeste->fetch(PDO::FETCH_ASSOC);
         }
         return $idees;
