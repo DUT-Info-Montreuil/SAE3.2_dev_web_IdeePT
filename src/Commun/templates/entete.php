@@ -21,7 +21,7 @@ $peutModerer = $contexte['peutModerer'] ?? false;
             	<a href="favorie.php">Mes Favories</a>
             </td>
             <td>
-            	<a href="mesPropositions.php">Mes Propositions</a>
+            	<a href="index.php?module=idee&route=ideeCree">Mes Propositions</a>
             </td>
             <td>
             	<a href="index.php?module=compte&amp;route=formulaire_connexion">Se connecter/profile[actuel login]</a>
