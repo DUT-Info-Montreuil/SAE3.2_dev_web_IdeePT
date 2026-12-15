@@ -1,29 +1,22 @@
 <?php
 require_once __DIR__ . '/../../Commun/Xss.php';
-require_once __DIR__ . '/../../Commun/CommunView.php';
 require_once __DIR__ . '/../../Compte/Model/Compte.php';
+require_once __DIR__ . '/../../Commun/Vue.php';
 
 
-class IdeeView 
+class IdeeView extends Vue
 {
+    public function afficherRecherche(array $themeTag, ?Idee $idee, int $emplacement, array $contexte = []){
 
-    private $communView;
+		  $this->debutContenu();
 
-    public function __construct(){
-        $this->communView = new CommunView();
-    }
-
-    public function afficherRecherche(array $themeTag, ?Idee $idee, int $emplacement){
-
-        $this->communView->debutHtml();
-
-        if (empty($_SESSION['id_compte'])) {
-            echo "Vide ouinvalide";
-        } else {
-            echo "Id : " . $_SESSION['id_compte'];
-        }
-
-        $this->afficherFormulaireCritere($themeTag);
+      if (empty($_SESSION['id_compte'])) {
+        echo "Vide ou invalide";
+      } else {
+        echo "Id : " . $_SESSION['id_compte'];
+      }
+      
+      $this->afficherFormulaireCritere($themeTag);
         echo'
 
 
@@ -38,7 +31,9 @@ class IdeeView
               
             </td>
             <td>';
-              $this->afficherFavori($idee);
+               if ($idee != null) {
+                  $this->afficherFavori($idee);
+               }
      echo  '</td>
             <td>
               
@@ -49,7 +44,9 @@ class IdeeView
               <table>
                 <tr>
                   <td>';
-                      $this->afficherDislike($idee);
+                     if ($idee != null) {
+                        $this->afficherDislike($idee);
+                     }
             echo  '</td>
                 </tr>
                 <tr>
@@ -75,7 +72,11 @@ class IdeeView
               </form>
             </td>
             <td>';
-        $this->afficherLike($idee);
+
+        if ($idee != null) {
+          $this->afficherLike($idee);
+        }
+
         echo  '</td>
           </tr>
         </table>
@@ -83,7 +84,7 @@ class IdeeView
         
         
         ';
-        $this->communView->finHtml();
+		$this->afficherPage('Trouver une idée', $contexte);
   }
 
   private function afficherFormulaireCritere(array $themeTag){
