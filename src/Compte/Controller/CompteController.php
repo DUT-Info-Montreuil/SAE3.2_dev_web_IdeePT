@@ -125,7 +125,8 @@ class CompteController extends Controller
 			$this->erreurFormulaire('Adresse e-mail déjà prise', $urlRetour, $anciens);
 		}
 
-		$this->compteRepository->inscrire(new Compte(0,$pseudo,$mail, $mdp,2));
+		$idCompte = $this->compteRepository->inscrire(new Compte(0,$pseudo,$mail, $mdp,2));
+		(new ListeRepository())->creerListesParDefaut($idCompte);
 		$this->rediriger($this->url('formulaire_connexion'));
 	}
 
@@ -139,6 +140,8 @@ class CompteController extends Controller
 		if($compte === null || !password_verify($mdp,$compte->getMDP())){
 			$this->erreurFormulaire('Identifiant ou mot de passe incorrect', $this->url('formulaire_connexion'), ['mail' => $mail]);
 		}
+
+		(new ListeRepository())->creerListesParDefaut($compte->getId());
 
 		session_regenerate_id(true);
 		$_SESSION["id_compte"]= $compte->getId();

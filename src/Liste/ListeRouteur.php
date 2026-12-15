@@ -23,6 +23,9 @@ class ListeRouteur
 			case 'mes_listes':
 				$this->controller->mesListes();
 				break;
+			case 'favoris':
+				$this->controller->favoris();
+				break;
 			case 'voir':
 				$this->controller->voir();
 				break;

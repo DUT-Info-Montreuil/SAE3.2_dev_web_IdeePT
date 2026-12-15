@@ -30,10 +30,11 @@ class CompteRepository extends BDD
 		return new Compte((int) $ligne['id_compte'], $ligne['pseudo'], $ligne['mail'], $ligne['mdp'], $ligne['id_role']);
 	}
     
-	public function inscrire(Compte $compte): void {
+	public function inscrire(Compte $compte): int {
 		$mdp = password_hash($compte->getMDP(), PASSWORD_DEFAULT);
 		$requete = self::$pdo->prepare('INSERT INTO Compte(pseudo, mail, mdp, id_role) VALUES (:pseudo, :mail, :mdp, 2)');
 		$requete->execute(['pseudo' => $compte->getPseudo(),'mail' => $compte->getMail(),'mdp' =>$mdp]);
+		return (int) self::$pdo->lastInsertId();
 	}
 
 	public function modifier(int $id,string $pseudo,string $mail,?string $mdp): void {
