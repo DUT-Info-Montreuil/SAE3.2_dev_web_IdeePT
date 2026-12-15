@@ -30,9 +30,11 @@ class IdeeView extends Vue
             <td>
               
             </td>
-            <td>
-              <img class="buttonReaction" src="../ressource/img/favori.png" alt="mettre en favorie">   <!--jai généré les image avec claud faudra les changé surtous que je pense ça risque d être compiqué à cliquer dessus-->
-            </td>
+            <td>';
+               if ($idee != null) {
+                  $this->afficherFavori($idee);
+               }
+     echo  '</td>
             <td>
               
             </td>
@@ -41,9 +43,11 @@ class IdeeView extends Vue
             <td>
               <table>
                 <tr>
-                  <td>
-                    <img class="buttonReaction" src="../ressource/img/dislike.png" alt="dislike">
-                  </td>
+                  <td>';
+                     if ($idee != null) {
+                        $this->afficherDislike($idee);
+                     }
+            echo  '</td>
                 </tr>
                 <tr>
                   <td>
@@ -125,41 +129,47 @@ class IdeeView extends Vue
           </form>';
   }
 
-  private function afficherLike(Idee $idee){
+  private function afficherBouton(Idee $idee, string $action, string $image, string $imageActive, bool $isactive){
+    echo '
+        <form action="index.php?module=idee" method="POST">
 
-        var_dump($idee->getisLike());
-      echo '
-            <!-- Le bouton est un form pour pouvoir envoyer un POST -->
-            <form action="index.php?module=idee" method="POST">
+            <input type="hidden" name="jeton" value="'.e($_SESSION["jeton"]).'">
 
-                <input type="hidden" name="jeton" value="' . e($_SESSION["jeton"]) . '">
+            <input type="hidden" name="id" value="'.e($idee->getId()).'">
 
-                <input type="hidden" name="id" value="' . (($idee !== NULL) ? e($idee->getId()) : '') . '">
-                
-                <input type="hidden" name="theme" value="' . e($_POST["theme"] ?? "") . '">
-                
-                <input type="hidden" name="action" value="like">
-                
-                <!--MANQUE A ENVOYER LE USER VOIR SI CEST POSSIBLE DE LENVOYER DANS LE FORM OU SI CEST RISQUER--> ';
-      if(!$idee->getisLike()){
+            <input type="hidden" name="theme" value="'.e($_POST["theme"] ?? "").'">
+
+            <input type="hidden" name="action" value="'.e($action).'">';
+    if(!$isactive){
           echo'<input
-                    type="image"
-                    src="../ressource/img/like.png"
-                    alt="Like"
-                   width="35"
-                >';
-      }else{
+                  type="image"
+                  src="../ressource/img/'.e($image).'"
+                  alt="'.e($action).'"
+                  width="35"
+              >';
+    }else{
           echo'<input
-                    type="image"
-                    src="../ressource/img/like-actif.png"
-                    alt="Like"
-                   width="35"
+                  type="image"
+                  src="../ressource/img/'.e($imageActive).'"
+                  alt="'.e($action).'"
+                  width="35"
                 >';
-      }
-      echo '</form>';
-
+    }
+       echo '</form>';
   }
 
+  private function afficherLike(Idee $idee){
+      $this->afficherBouton($idee, "like", "like.png","like-actif.png", $idee->getisLike() === 1);
+  }
+
+  private function afficherDislike(Idee $idee){
+      $this->afficherBouton($idee,"dislike","dislike.png","dislike-actif.png",$idee->getisLike() === -1);
+  }
+
+  private function afficherFavori(Idee $idee){
+      $this->afficherBouton($idee,"favori","favori.png","favori-actif.png",$idee->getisFavori());
+  }
+  
 
 
   private function afficherIdee(Idee $idee){

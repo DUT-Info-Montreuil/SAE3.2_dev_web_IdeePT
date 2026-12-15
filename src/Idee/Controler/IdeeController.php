@@ -32,10 +32,41 @@ class IdeeController extends Controller
 
     public function like() {
 
+     if (!isset($_SESSION['id_compte'])) {
+			header('Location: index.php?module=compte&route=formulaire_connexion');
+            exit();
+		}
+        if (isset($_POST['id'])) {
+            if (!$this->repository->pressentDansListe($_POST['id'], 'Dislike')) {
+                $this->repository->ajouterDansListe($_POST['id'], 'Like');
+            }
+        }
+    }
+
+    public function favori() {
+        if (!isset($_SESSION['id_compte'])) {
+			header('Location: index.php?module=compte&route=formulaire_connexion');
+            exit();
+		}
+
         if (isset($_POST['id'])) {
 
-            $this->repository->liker($_POST['id']);
+            $this->repository->ajouterDansListe($_POST['id'], 'Favori');
 
+        }
+    }
+
+    public function dislike() {
+
+        if (!isset($_SESSION['id_compte'])) {
+			header('Location: index.php?module=compte&route=formulaire_connexion');
+            exit();
+		}
+
+        if (isset($_POST['id'])) {
+            if (!$this->repository->pressentDansListe($_POST['id'], 'Like')) {
+                $this->repository->ajouterDansListe($_POST['id'], 'Dislike');
+            }
         }
     }
 
