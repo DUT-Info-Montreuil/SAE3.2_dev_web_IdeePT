@@ -13,13 +13,17 @@ class IdeeRepository extends BDD
 
     public function verifSiLiker(int $id_idee)
     {
-        $request = self::$pdo->prepare('SELECT * FROM liste INNER JOIN contenu using(id_liste) WHERE :idCompte = id_compte AND id_idee = :id_idee ');
-        $request->execute([
-            'idCompte' => $_SESSION['id_compte'],
-            'id_idee' => $id_idee
-        ]);
-        $resulta = $request->fetchAll(PDO::FETCH_ASSOC);
-        return Empty($resulta);
+        if(isset($_SESSION['id_compte'])){
+            $request = self::$pdo->prepare('SELECT * FROM liste INNER JOIN contenu using(id_liste) WHERE :idCompte = id_compte AND id_idee = :id_idee ');
+            $request->execute([
+                'idCompte' => $_SESSION['id_compte'],
+                'id_idee' => $id_idee
+            ]);
+            $resulta = $request->fetchAll(PDO::FETCH_ASSOC);
+            return Empty($resulta);
+        }
+        return false;
+
     }
 
     public function getThemeTag(){return $this->themeTag;}
@@ -53,15 +57,25 @@ class IdeeRepository extends BDD
         $_SESSION['resultaIdee'] = $request->fetchall(PDO::FETCH_ASSOC);
     }
 
-     public function pacourirTheme(int $nb){
-        
+     public function pacourirTheme(){
+
+        $listeDesIdees = null;
         if (!isset($_SESSION['resultaIdee']) || empty($_SESSION['resultaIdee'])){
             var_dump($_SESSION['resultaIdee']);
             $ligne = false;
         }else{
-            $ligne = $_SESSION['resultaIdee'][$nb];
+            $nbAParcourir = count($_SESSION['resultaIdee']);
+            for ($index = 0; $index < $nbAParcourir; $index++) {
+                $ligne = $_SESSION['resultaIdee'][$index];
+                if ($ligne !== false && isset($ligne['id_idee'])) {
+                    $listeDesIdees[] = Idee::ligne(
+                        $ligne,
+                        $this->verifSiLiker($ligne['id_idee'])
+                    );
+                }
+            }
         }
-        return $ligne === false ? null : Idee::ligne($ligne,$this->verifSiLiker($ligne['id_idee']));
+        return empty($listeDesIdees) ? null : $listeDesIdees;
     }
 
 

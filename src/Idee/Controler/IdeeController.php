@@ -17,8 +17,10 @@ class IdeeController extends Controller
         $emplacement = isset($_GET['emplacement'])? $_GET['emplacement'] : 0;
         if (isset($_POST['theme'])){
             $this->repository->findByThemeAndTag($_POST['theme'],[]);
+        }else{
+            $this->vue->afficherRecherche($this->repository->getThemeTag(),[], $emplacement);
         }
-        $this->vue->afficherRecherche($this->repository->getThemeTag(), $this->repository->pacourirTheme($emplacement), $emplacement);
+        $this->vue->afficherRecherche($this->repository->getThemeTag(),$this->repository->pacourirTheme(), $emplacement);
     }
 
     public function detaille(){

@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="../CSS/body.css" />
     <link rel="stylesheet" href="../CSS/recherche.css" />
     <link rel="stylesheet" href="../CSS/main.css" />
+    <link rel="stylesheet" href="../JavaScript/scrolleur.js" />
 </head>
 <body>
 	<?php require __DIR__ . '/entete.php'; ?>
