@@ -44,17 +44,31 @@ class CompteController extends Controller
 
 	private function validerChamps(string $pseudo, string $mail, ?string $mdp): ?string
 	{
-		$longueur = mb_strlen($pseudo);
+		$longueur = strlen($pseudo);
 		if ($longueur < 3 || $longueur > 30) {
 			return 'Le pseudo doit faire entre 3 et 30 caractères';
 		}
-		if (!filter_var($mail, FILTER_VALIDATE_EMAIL) || mb_strlen($mail) > 255) {
+		if (!filter_var($mail, FILTER_VALIDATE_EMAIL) || strlen($mail) > 255) {
 			return 'Adresse e-mail invalide';
 		}
-		if ($mdp !== null && mb_strlen($mdp) < 8) {
+		if ($mdp !== null && strlen($mdp) < 8) {
 			return 'Le mot de passe doit faire au moins ' . 8 . ' caractères';
 		}
 		return null;
+	}
+
+
+	private function erreurFormulaire(string $message, string $urlFormulaire, array $anciens = []): void
+	{
+		$_SESSION['flash'] = ['erreur' => $message, 'anciens' => $anciens];
+		$this->rediriger($urlFormulaire);
+	}
+
+	private function lireFlash(): array
+	{
+		$flash = $_SESSION['flash'] ?? [];
+		unset($_SESSION['flash']);
+		return $flash;
 	}
 
 	
@@ -97,16 +111,18 @@ class CompteController extends Controller
 		$mail = trim($_POST['mail'] ?? '');
 		$mdp = trim($_POST['mdp'] ?? '');
 
+		$anciens = ['pseudo' => $pseudo, 'mail' => $mail];
+
 		$probleme = $this->validerChamps($pseudo, $mail, $mdp);
 		if ($probleme !== null) {
-			$this->erreur(400, $probleme, $urlRetour);
+			$this->erreurFormulaire($probleme, $urlRetour, $anciens);
 		}
 		if ($this->compteRepository->findByPseudo($pseudo) !== null) {
-			$this->erreur(409, 'Pseudo déjà pris', $urlRetour);
+			$this->erreurFormulaire('Pseudo déjà pris', $urlRetour, $anciens);
 		}
 
 		if ($this->compteRepository->findByMail($mail) !== null) {
-			$this->erreur(409, 'Adresse e-mail déjà prise', $urlRetour);
+			$this->erreurFormulaire('Adresse e-mail déjà prise', $urlRetour, $anciens);
 		}
 
 		$this->compteRepository->inscrire(new Compte(0,$pseudo,$mail, $mdp,2));
@@ -121,7 +137,7 @@ class CompteController extends Controller
 		$compte = $this->compteRepository->findByMail($mail);
 
 		if($compte === null || !password_verify($mdp,$compte->getMDP())){
-			$this->erreur(401, 'Identifiant ou mot de passe incorrect', $this->url('formulaire_connexion'));
+			$this->erreurFormulaire('Identifiant ou mot de passe incorrect', $this->url('formulaire_connexion'), ['mail' => $mail]);
 		}
 
 		session_regenerate_id(true);
@@ -192,7 +208,7 @@ class CompteController extends Controller
 
 		$this->compteRepository->supprimer($compteSelectionne->getId());
 
-		if ($compteSelectionne->getId() === $compteSelectionne->getId()) {
+		if ($compteSelectionne->getId() === $compte->getId()) {
 			$this->detruireSession();
 			$this->rediriger($this->url('formulaire_connexion'));
 		}

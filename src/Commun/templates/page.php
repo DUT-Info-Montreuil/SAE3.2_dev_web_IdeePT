@@ -8,11 +8,31 @@
     <link rel="stylesheet" href="../CSS/body.css" />
     <link rel="stylesheet" href="../CSS/recherche.css" />
     <link rel="stylesheet" href="../CSS/main.css" />
+    <link rel="stylesheet" href="../CSS/admin.css" />
+    <link rel="stylesheet" href="../CSS/auth.css" />
 </head>
 <body>
-	<?php require __DIR__ . '/entete.php'; ?>
+	<?php
+	require __DIR__ . '/entete.php';
+	$module = $_GET['module'] ?? '';
+	$route = $_GET['route'] ?? '';
+	$layoutAdmin = ($contexte['estAdmin'] ?? false)
+		&& $module === 'compte'
+		&& in_array($route, ['admin', 'gerer_roles', 'formulaire_modification'], true);
+	$pageAuth = $module === 'compte'
+		&& in_array($route, ['', 'formulaire_connexion', 'formulaire_inscription', 'formulaire_mot_de_passe_oublie'], true);
+	?>
 	<main>
+	<?php if ($layoutAdmin): ?>
+		<div class="admin-layout">
+			<?php require __DIR__ . '/menu_admin.php'; ?>
+			<section class="admin-contenu">
+				<?= $contenu ?>
+			</section>
+		</div>
+	<?php else: ?>
 		<?= $contenu ?>
+	<?php endif; ?>
 	</main>
 	<?php require __DIR__ . '/pied.php'; ?>
 </body>

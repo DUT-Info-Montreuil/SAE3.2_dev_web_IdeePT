@@ -46,7 +46,7 @@ abstract class Controller
 	protected function compteConnecte(): ?Compte
 	{
 		$compteRepository = new CompteRepository();
-		if (!$this->compteConnecte == null) {
+		if ($this->compteConnecte == null) {
 			$id = $_SESSION['id_compte'] ?? null;
 			$this->compteConnecte = is_int($id) ? $compteRepository->findById($id) : null;
 		}
@@ -63,6 +63,7 @@ abstract class Controller
 		return [
 			'connecte' => true,
 			'nom' => $compte->getPseudo(),
+			'estAdmin' => $role === 1,
 			'peutGererRoles' => Autorisations::peut($role, 'compte', 'gerer_roles'),
 			'peutModerer' => Autorisations::peut($role, 'signalement', 'lister'),
 		];
