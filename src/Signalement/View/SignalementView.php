@@ -36,6 +36,27 @@ class SignalementView extends Vue
 		$this->afficherPage('Signaler une idée', $contexte);
 	}
 
+	public function afficherMesSignalements(array $signalements, array $contexte = []): void
+	{
+		$this->debutContenu();
+		echo '<h1>Mes signalements</h1>';
+		if ($signalements === []) {
+			echo '<p>Vous n\'avez signalé aucune idée.</p>';
+		}
+		foreach ($signalements as $s) {
+			$statut = Signalement::STATUTS[$s['statut']] ?? $s['statut'];
+			echo '<section class="carte-ligne">
+					<div>
+						<p><strong>' . e($s['titre'] ?? 'Idée supprimée') . '</strong></p>
+						<p>Motif : ' . e($s['motif'] ?? '') . '</p>
+						<p class="discret">Signalée le ' . e($s['date_signalement']) . '</p>
+					</div>
+					<div class="carte-actions"><span class="badge badge-attente">' . e($statut) . '</span></div>
+				</section>';
+		}
+		$this->afficherPage('Mes signalements', $contexte);
+	}
+
 	public function afficherListe(array $signalements, ?string $filtre, int $nbEnAttente, array $contexte = []): void
 	{
 		$this->debutContenu();

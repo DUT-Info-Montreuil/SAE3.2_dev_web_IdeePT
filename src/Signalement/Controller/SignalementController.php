@@ -54,10 +54,10 @@ class SignalementController extends Controller
 		}
 
 		$details = trim((string) ($_POST['details'] ?? ''));
-		if (mb_strlen($details) > 500) {
+		if (strlen($details) > 500) {
 			$this->erreur(400, 'Les précisions ne doivent pas dépasser ' . 500 . ' caractères', $retour);
 		}
-		if ($motif === 'autre' && mb_strlen($details) < 10) {
+		if ($motif === 'autre' && strlen($details) < 10) {
 			$this->erreur(400, 'Merci de préciser le motif', $retour);
 		}
 
@@ -65,7 +65,16 @@ class SignalementController extends Controller
 			$this->erreur(409, 'Vous avez déjà signalé cette idée', self::URL_IDEES);
 		}
 
+		$texteMotif = Signalement::MOTIFS[$motif] . ($details !== '' ? ' : ' . $details : '');
+		$this->signalementRepository->creer($compte->getId(), $idIdee, $texteMotif);
+
 		$this->vue->afficherMessage('Merci !', 'Votre signalement a bien été envoyé à la modération.', self::URL_IDEES, $this->contexte(), 'Retour aux idées');
+	}
+
+	public function mesSignalements(): void
+	{
+		$compte = $this->exiger('signalement', 'mes_signalements');
+		$this->vue->afficherMesSignalements($this->signalementRepository->mesSignalements($compte->getId()), $this->contexte());
 	}
 
 	public function liste(): void

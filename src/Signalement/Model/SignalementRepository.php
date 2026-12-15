@@ -68,4 +68,17 @@ class SignalementRepository extends BDD
 		$requete->execute(['statut' => $statut]);
 		return (int) $requete->fetchColumn();
 	}
+	
+	public function mesSignalements(int $idCompte): array
+	{
+		$requete = self::$pdo->prepare(
+			'SELECT s.id_idee, i.titre, s.motif, s.statut, s.date_signalement
+			 FROM Signalement s
+			 LEFT JOIN Idee i ON i.id_idee = s.id_idee
+			 WHERE s.id_compte = :compte
+			 ORDER BY s.date_signalement DESC'
+		);
+		$requete->execute(['compte' => $idCompte]);
+		return $requete->fetchAll(PDO::FETCH_ASSOC);
+	}
 }
