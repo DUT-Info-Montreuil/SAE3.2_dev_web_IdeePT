@@ -133,7 +133,7 @@ class IdeeRepository extends BDD
 
             }
         }
-        
+    }
 
 
 
@@ -150,6 +150,18 @@ class IdeeRepository extends BDD
     public function ajout(String $titre, String $descr,  int $createur, int $theme){
          $request = self::$pdo->prepare('INSERT INTO Idee(titre, description, createur, id_theme) VALUES (:titre, :descr, :createur, :theme); ');
          $request->execute(['titre'=>$titre,'descr'=>$descr,'createur'=>$createur,'theme'=>$theme]);
+    }
+
+    public function findByCreateur(int $createur){
+        $idees = [];
+        $requeste =  self::$pdo->prepare('SELECT id_idee, titre, description From idee where createur = :createur;');
+        $requeste->execute(['createur' => $createur]);
+        $ligne = $requeste->fetch(PDO::FETCH_ASSOC);
+        while($ligne != false){
+            $idees[] = Idee::ligne($ligne,$this->verifSiLiker($ligne['id_idee']));
+            $ligne = $requeste->fetch(PDO::FETCH_ASSOC);
+        }
+        return $idees;
     }
 
 }

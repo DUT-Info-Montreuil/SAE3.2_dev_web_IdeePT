@@ -1,7 +1,6 @@
 <?php
 require_once __DIR__ . '/../Model/IdeeRepository.php';
 require_once __DIR__ . '/../View/IdeeView.php';
-require_once __DIR__ . '/../../Compte/Controller/CompteController.php';
 
 
 
@@ -72,13 +71,12 @@ class IdeeController extends Controller
 
 
     public function formulaireAjout(){
-        $compteController = new CompteController(new CompteRepository(), new CompteView());
-        $compte = $compteController->compteConnecte();
-        if ($compte === null) {
+        $id_compte = isset($_SESSION['id_compte']) ? $_SESSION['id_compte'] : null;
+        if ( $id_compte === null) {
 			http_response_code(401);
 			die('Authentification requise');
 		}
-        $this->vue->ajouterIdee($compte,$this->repository->getThemeTag());
+        $this->vue->ajouterIdee($id_compte,$this->repository->getThemeTag());
     }
 
     public function ajout(){
@@ -96,7 +94,17 @@ class IdeeController extends Controller
 			die('Données du formulaire incorrectes');
         }
         $this->repository->ajout($titre, $description, $createur, $theme);
-        exit('idee cree');
+        header('Location: index.php?module=idee&route=ideeCree');
+        exit();
 
+    }
+
+    public function ideeCree(){
+        $id_compte = isset($_SESSION['id_compte']) ? $_SESSION['id_compte'] : null;
+        if ( $id_compte === null) {
+			http_response_code(401);
+			die('Authentification requise');
+		}
+        $this->vue->ideeCree($this->repository->findByCreateur($id_compte));
     }
 }
