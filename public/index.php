@@ -12,11 +12,10 @@ session_start();
 
 require_once __DIR__ . '/../src/Commun/Csrf.php';
 require_once __DIR__ . '/../src/Compte/Model/CompteRepository.php';
-require_once __DIR__ . '/../src/Compte/View/CompteView.php';
-require_once __DIR__ . '/../src/Compte/Controller/CompteController.php';
 require_once __DIR__ . '/../src/Compte/CompteRouteur.php';
 require_once __DIR__ . '/../src/Idee/IdeeRouteur.php';
-require_once __DIR__ . '/../src/Accueil/Controler/AccueilController.php';
+require_once __DIR__ . '/../src/Signalement/SignalementRouteur.php';
+require_once __DIR__ . '/../src/Liste/ListeRouteur.php';
 
 Csrf::jeton();
 
@@ -29,6 +28,18 @@ if ($module === 'compte') {
 elseif ($module=== 'idee') {
     $Routeur = new IdeeRouteur(new IdeeController(new IdeeRepository(), new IdeeView()));
 	$Routeur->router();
+}
+elseif ($module === 'signalement') {
+	$signalementRouteur = new SignalementRouteur(
+		new SignalementController(new SignalementRepository(), new SignalementView())
+	);
+	$signalementRouteur->router();
+}
+elseif ($module === 'liste') {
+	$listeRouteur = new ListeRouteur(
+		new ListeController(new ListeRepository(), new ListeView())
+	);
+	$listeRouteur->router();
 }
 elseif ($module=== 'Accueil') {
     $controler = new AccueilController(new AccueilView());
