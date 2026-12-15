@@ -15,12 +15,15 @@ class IdeeController extends Controller
 
     public function afficherRecherche(){
         $emplacement = isset($_GET['emplacement'])? $_GET['emplacement'] : 0;
-        if (isset($_POST['theme'])){
-            $this->repository->findByThemeAndTag($_POST['theme'],[]);
-        }else{
-            $this->vue->afficherRecherche($this->repository->getThemeTag(),[], $emplacement);
+        if (isset($_POST['theme']) && ($_POST['action'] ?? '') !== 'like') {
+            $this->repository->findByThemeAndTag($_POST['theme'], []);
         }
-        $this->vue->afficherRecherche($this->repository->getThemeTag(),$this->repository->pacourirTheme(), $emplacement);
+
+        $this->vue->afficherRecherche(
+            $this->repository->getThemeTag(),
+            $this->repository->pacourirTheme() ?? [],
+            $emplacement
+        );
     }
 
     public function detaille(){

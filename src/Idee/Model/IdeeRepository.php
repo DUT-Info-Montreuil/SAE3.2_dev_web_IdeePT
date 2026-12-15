@@ -114,9 +114,6 @@ class IdeeRepository extends BDD
             $request->execute(["idcompte" => $_SESSION["id_compte"], "libelle"=>"Like"]);
             $id_liste_like = $request->fetch(PDO::FETCH_ASSOC);
 
-            var_dump($estCeLike);
-            var_dump($id_liste_like);
-
             if(!$id_liste_like){
                 $request = self::$pdo->prepare(
                     'INSERT INTO liste (libelle,id_compte) VALUES (:libelle,:id_compte)'

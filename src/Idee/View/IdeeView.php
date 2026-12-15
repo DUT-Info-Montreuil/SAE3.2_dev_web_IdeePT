@@ -68,7 +68,6 @@ class IdeeView extends Vue
 
   private function afficherLike(Idee $idee){
 
-        var_dump($idee->getisLike());
       echo '
             <!-- Le bouton est un form pour pouvoir envoyer un POST -->
             <form action="index.php?module=idee" method="POST">
@@ -105,7 +104,7 @@ class IdeeView extends Vue
 
   private function afficherIdee(Idee $idee){
       echo'
-        <table class="postIdee">
+        <table class="postIdee" id="idee-' . e($idee->getId()) . '">
           <tr>
             <td>
               
