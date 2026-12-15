@@ -194,3 +194,28 @@ body > table > tbody > tr > td:last-child {
     text-align: center;
     vertical-align: middle;
 }
+
+
+
+
+
+
+.formulaireDiv {
+    position: fixed;
+    top: 50px;                  /*hauteur min 50px car sinon sur le header*/
+    left: 50%;
+    transform: translateX(-50%);
+    width: 400px;
+    max-width: 90vw;            /* évite de dépasser sur petit écran */
+    z-index: 1000;
+    background: #fff;
+    overflow: hidden;
+    max-height: 50px;
+    transition: max-height 0.3s ease;
+}
+
+.formulaireDiv:hover,
+.formulaireDiv:focus-within,
+.formulaireDiv.ouvert {
+    max-height: 600px;
+}

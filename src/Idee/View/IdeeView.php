@@ -10,12 +10,6 @@ class IdeeView extends Vue
 
 		  $this->debutContenu();
 
-      if (empty($_SESSION['id_compte'])) {
-        echo "Vide ou invalide";
-      } else {
-        echo "Id : " . $_SESSION['id_compte'];
-      }
-
       $this->afficherFormulaireCritere($themeTag);
 
       echo'<div class="listeIdee" id="listeIdee">';
@@ -28,7 +22,7 @@ class IdeeView extends Vue
   }
 
   private function afficherFormulaireCritere(array $themeTag){
-      echo '<div class="formulaireDiv">
+      echo '<div class="formulaireDiv" >
 
           
           <form action="index.php?module=idee" method="post">
