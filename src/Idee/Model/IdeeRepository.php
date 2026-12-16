@@ -42,15 +42,25 @@ class IdeeRepository extends BDD
         $_SESSION['resultaIdee'] = $request->fetchall(PDO::FETCH_ASSOC);
     }
 
-     public function pacourirTheme(int $nb){
-        
+     public function pacourirTheme(){
+
+        $listeDesIdees = null;
         if (!isset($_SESSION['resultaIdee']) || empty($_SESSION['resultaIdee'])){
-            var_dump($_SESSION['resultaIdee']);
             $ligne = false;
         }else{
-            $ligne = $_SESSION['resultaIdee'][$nb];
+            $nbAParcourir = count($_SESSION['resultaIdee']);
+            for ($index = 0; $index < $nbAParcourir; $index++) {
+                $ligne = $_SESSION['resultaIdee'][$index];
+                if ($ligne !== false && isset($ligne['id_idee'])) {
+                    $listeDesIdees[] = Idee::ligne(
+                        $ligne,
+                        $this->likeOudisLike($ligne['id_idee']),
+                        $this->pressentDansListe($ligne['id_idee'], "Favori")
+                    );
+                }
+            }
         }
-        return $ligne === false ? null : Idee::ligne($ligne,$this->likeOudisLike($ligne['id_idee']),$this->pressentDansListe($ligne['id_idee'], "Favori"));
+        return empty($listeDesIdees) ? null : $listeDesIdees;
     }
 
 
@@ -85,6 +95,9 @@ class IdeeRepository extends BDD
 
 
     public function pressentDansListe(int $idDeLidee, String $liste){
+        if (!isset($_SESSION["id_compte"])) {
+            return false;
+        }
         $request = self::$pdo->prepare('SELECT liste.id_liste FROM contenu INNER JOIN liste ON contenu.id_liste = liste.id_liste WHERE id_compte = :idcompte AND libelle = :libelle AND id_idee =:id_idee '); //Faut mettre la requete pour ajouter à la liste des like de l'utilisiateur
         $request->execute(["idcompte" => $_SESSION["id_compte"], "libelle"=>$liste, "id_idee"=>$idDeLidee]);
         $dedant = $request->fetchAll(PDO::FETCH_ASSOC);
@@ -109,15 +122,16 @@ class IdeeRepository extends BDD
             $request = self::$pdo->prepare('SELECT liste.id_liste FROM liste WHERE id_compte = :idcompte AND libelle = :libelle '); //Faut mettre la requete pour ajouter à la liste des like de l'utilisiateur
             $request->execute(["idcompte" => $_SESSION["id_compte"], "libelle"=>$liste]);
             $id_liste = $request->fetch(PDO::FETCH_ASSOC);
+
         }
 
         if (!$dejaDedant){ //si pas like
             $request = self::$pdo->prepare(
-                'INSERT INTO contenu (id_liste,id_idee) VALUES (:$id_liste,:id_idee)'
+                'INSERT INTO contenu (id_liste,id_idee) VALUES (:id_liste,:id_idee)'
             );
 
             $request->execute([
-                '$id_liste' => $id_liste['id_liste'],
+                'id_liste' => $id_liste['id_liste'],
                 'id_idee' => $idDeLidee
             ]);
 

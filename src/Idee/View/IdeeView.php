@@ -6,87 +6,23 @@ require_once __DIR__ . '/../../Commun/Vue.php';
 
 class IdeeView extends Vue
 {
-    public function afficherRecherche(array $themeTag, ?Idee $idee, int $emplacement, array $contexte = []){
+    public function afficherRecherche(array $themeTag, Array $idees ,int $emplacement, array $contexte = []){
 
 		  $this->debutContenu();
 
-      if (empty($_SESSION['id_compte'])) {
-        echo "Vide ou invalide";
-      } else {
-        echo "Id : " . $_SESSION['id_compte'];
-      }
-      
       $this->afficherFormulaireCritere($themeTag);
-        echo'
 
+      echo'<div class="listeIdee" id="listeIdee">';
+      foreach($idees as $idee){
+            $this->afficherIdeeScrollable($idee);
+      }
+      echo '</div>';
 
-        </div>
-
-
-
-        
-        <table>
-          <tr>
-            <td>
-              
-            </td>
-            <td>';
-               if ($idee != null) {
-                  $this->afficherFavori($idee);
-               }
-     echo  '</td>
-            <td>
-              
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <table>
-                <tr>
-                  <td>';
-                     if ($idee != null) {
-                        $this->afficherDislike($idee);
-                     }
-            echo  '</td>
-                </tr>
-                <tr>
-                  <td>
-                    <img class="buttonReaction" src="../ressource/img/signaler.png" alt="dislike">
-                  </td>
-                </tr>
-              </table>      
-              
-            </td>
-            <td>';
-              if ($idee !== NULL){
-            echo '
-            <form action="index.php?module=idee&route=detaille" method="post" id="formIdee">
-              <input type="hidden" id="id" name="id" value="'.$idee->getId().'"/>
-              <input type="hidden" id="emplacement" name="emplacement" value="'.$emplacement.'"/>';
-                $this->afficherIdee($idee);
-              }
-
-        echo '
-              </form>
-            </td>
-            <td>';
-
-        if ($idee != null) {
-          $this->afficherLike($idee);
-        }
-
-        echo  '</td>
-          </tr>
-        </table>
-        
-        
-        
-        ';
-		$this->afficherPage('Trouver une idée', $contexte);
+      $this->afficherPage('Trouver une idée', $contexte);
   }
 
   private function afficherFormulaireCritere(array $themeTag){
-      echo '<div class="formulaireDiv">
+      echo '<div class="formulaireDiv" >
 
           
           <form action="index.php?module=idee" method="post">
@@ -124,20 +60,24 @@ class IdeeView extends Vue
 
               <button type="submit">Valider le thème</button>
 
-          </form>';
+          </form>
+
+
+        </div>';
   }
 
   private function afficherBouton(Idee $idee, string $action, string $image, string $imageActive, bool $isactive){
     echo '
-        <form action="index.php?module=idee" method="POST">
+        <form action="index.php?module=idee#idee-' . e($idee->getId()) . '" method="POST">
 
             <input type="hidden" name="jeton" value="'.e($_SESSION["jeton"]).'">
 
             <input type="hidden" name="id" value="'.e($idee->getId()).'">
-
+            
             <input type="hidden" name="theme" value="'.e($_POST["theme"] ?? "").'">
 
             <input type="hidden" name="action" value="'.e($action).'">';
+            
     if(!$isactive){
           echo'<input
                   type="image"
@@ -170,11 +110,69 @@ class IdeeView extends Vue
   
 
 
-  private function afficherIdee(Idee $idee){
-    echo '<article class="idee" onclick="document.getElementById(\'formIdee\').submit()">';
-    echo '<h1>'.e($idee->getTitre()).'</h1>';
-    echo '<h3>'.e($idee->getDescription()).'</h3>';
-    echo '</article>';
+  private function afficherIdeeScrollable(Idee $idee){
+      echo'
+        <table class="postIdee" id="idee-' . e($idee->getId()) . '">
+          <tr>
+            <td>
+
+            </td>
+            <td>
+              <img class="buttonReaction" src="../ressource/img/favori.png" alt="mettre en favorie">   <!--jai généré les image avec claud faudra les changé surtous que je pense ça risque d être compiqué à cliquer dessus-->
+            </td>
+            <td>
+
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <table>
+                <tr>
+                  <td>
+                    <img class="buttonReaction" src="../ressource/img/dislike.png" alt="dislike">
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <img class="buttonReaction" src="../ressource/img/signaler.png" alt="dislike">
+                  </td>
+                </tr>
+              </table>
+
+            </td>
+            <td>';
+      if ($idee !== NULL){
+          echo '
+            <form action="index.php?module=idee&route=detaille" method="post" id="formIdee">
+              <input type="hidden" id="id" name="id" value="'.$idee->getId().'"/>
+              <article class="idee" onclick="document.getElementById(\'formIdee\').submit()">';
+
+          echo '<h1>'.e($idee->getTitre()).'</h1>';
+          echo '<h3>'.e($idee->getDescription()).'</h3>';
+      }
+
+      echo '</article>
+              </form>
+            </td>
+            <td>';
+
+      if ($idee != null) {
+          $this->afficherLike($idee);
+      }
+
+      echo  '</td>
+          </tr>
+        </table>
+
+
+
+        ';
+  }
+
+private function afficherIdee(Idee $idee){
+      echo '<h1>'.e($idee->getTitre()).'</h1>';
+      echo '<h3>'.e($idee->getDescription()).'</h3>';
+
   }
 
   public function ficheDetailleIdee(Idee $idee, array $avis){

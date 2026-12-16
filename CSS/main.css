@@ -1,3 +1,64 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+/* Conteneur du défilement */
+.listeIdee {
+    height: 100vh;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+}
+
+/* Chaque idée occupe un écran */
+.card {
+    width: 100%;
+    height: 100vh;
+    table-layout: fixed;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+
+    background: #222;
+    border-bottom: 2px solid #444;
+}
+
+/* Alternance des couleurs */
+.card:nth-child(even) {
+    background: #333;
+}
+
+/* Centrage du contenu */
+.card td {
+    text-align: center;
+    vertical-align: middle;
+}
+
+/* Images de réaction */
+.buttonReaction {
+    width: 35px;
+    height: auto;
+    cursor: pointer;
+}
+
+/* Contenu de l'idée */
+.idee {
+    cursor: pointer;
+    padding: 20px;
+}
+
+.idee h1 {
+    font-size: 30px;
+    margin-bottom: 15px;
+}
+
+.idee h3 {
+    font-size: 18px;
+}
+
+
 /* Affichage du résultat et des réactions */
 body > table {
   width: min(100% - 60px, 1250px);
@@ -94,4 +155,67 @@ body > table > tbody > tr > td:last-child {
   body > table { border-spacing: 3px; }
   body > table > tbody > tr > td { padding: 2px; }
   .buttonReaction { width: 29px; height: 29px; }
+}
+
+.listeIdee {
+    height: 100vh;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+}
+
+.listeIdee .postIdee {
+    height: 100vh;
+    min-height: 100vh;
+    width: 100%;
+    scroll-snap-align: start;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    overflow-y: auto;
+}
+
+.listeIdee .postIdee > table {
+    width: 100%;
+    max-width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.listeIdee .postIdee td {
+    overflow-wrap: anywhere;
+}
+
+.listeIdee .postIdee td,
+.listeIdee .postIdee th {
+    text-align: center;
+    vertical-align: middle;
+}
+
+
+
+
+
+
+.formulaireDiv {
+    position: fixed;
+    top: 50px;                  /*hauteur min 50px car sinon sur le header*/
+    left: 50%;
+    transform: translateX(-50%);
+    width: 400px;
+    max-width: 90vw;            /* évite de dépasser sur petit écran */
+    z-index: 1000;
+    background: #fff;
+    overflow: hidden;
+    max-height: 50px;
+    transition: max-height 0.3s ease;
+}
+
+.formulaireDiv:hover,
+.formulaireDiv:focus-within,
+.formulaireDiv.ouvert {
+    max-height: 600px;
 }

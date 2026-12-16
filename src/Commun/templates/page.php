@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="../CSS/main.css" />
     <link rel="stylesheet" href="../CSS/admin.css" />
     <link rel="stylesheet" href="../CSS/auth.css" />
+    <link rel="stylesheet" href="../JavaScript/scrolleur.js" />
 </head>
 <body>
 	<?php
