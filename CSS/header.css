@@ -89,6 +89,10 @@ header a:focus-visible {
         padding: 2px 0;
     }
 
+    header td.nav-droite {
+        margin-left: 0;
+    }
+
     header td:first-child {
         flex-basis: 100%;
         display: flex;
@@ -114,4 +118,32 @@ header a:focus-visible {
     header .logo {
         height: 40px;
     }
+}
+
+/* Liens de droite (connexion / compte) poussés à droite de la barre */
+header td.nav-droite {
+    margin-left: auto;
+}
+
+header form {
+    margin: 0;
+}
+
+header .lien-deconnexion {
+    min-height: 42px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #485664;
+    font-family: "Poppins", "Segoe UI", sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color .2s ease;
+}
+
+header .lien-deconnexion:hover,
+header .lien-deconnexion:focus-visible {
+    color: var(--accent);
 }

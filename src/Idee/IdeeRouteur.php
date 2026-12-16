@@ -38,6 +38,27 @@ class IdeeRouteur
             case 'ideeCree':
                 $this->controller->ideeCree();
                 break;
+            case 'proposer':
+                $this->controller->proposer();
+                break;
+            case 'gerer':
+                $this->controller->gererIdees();
+                break;
+            case 'propositions':
+                $this->controller->propositions();
+                break;
+            case 'accepter':
+                $this->controller->accepter();
+                break;
+            case 'refuser':
+                $this->controller->refuser();
+                break;
+            case 'supprimer':
+                $this->controller->supprimerIdee();
+                break;
+            case 'rendre_privee':
+                $this->controller->rendrePrivee();
+                break;
             default:
 				http_response_code(404);
 				break;

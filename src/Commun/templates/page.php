@@ -8,7 +8,8 @@
     <link rel="stylesheet" href="../CSS/body.css" />
     <link rel="stylesheet" href="../CSS/recherche.css" />
     <link rel="stylesheet" href="../CSS/main.css" />
-    <link rel="stylesheet" href="../CSS/admin.css" />
+    <link rel="stylesheet" href="../CSS/espacePerso.css" />
+    <link rel="stylesheet" href="../CSS/signalement.css" />
     <link rel="stylesheet" href="../CSS/auth.css" />
 </head>
 <body>
@@ -16,17 +17,22 @@
 	require __DIR__ . '/entete.php';
 	$module = $_GET['module'] ?? '';
 	$route = $_GET['route'] ?? '';
-	$layoutAdmin = ($contexte['estAdmin'] ?? false)
-		&& $module === 'compte'
-		&& in_array($route, ['admin', 'gerer_roles', 'formulaire_modification'], true);
+	$pagesEspace = [
+		'compte' => ['utilisateur', 'admin', 'formulaire_modification', 'gerer_roles'],
+		'liste' => ['', 'mes_listes', 'voir', 'favoris'],
+		'idee' => ['ideeCree', 'gerer', 'propositions'],
+		'signalement' => ['mes_signalements', 'liste'],
+	];
+	$layoutEspace = ($contexte['connecte'] ?? false)
+		&& in_array($route, $pagesEspace[$module] ?? [], true);
 	$pageAuth = $module === 'compte'
 		&& in_array($route, ['', 'formulaire_connexion', 'formulaire_inscription', 'formulaire_mot_de_passe_oublie'], true);
 	?>
-	<main>
-	<?php if ($layoutAdmin): ?>
-		<div class="admin-layout">
-			<?php require __DIR__ . '/menu_admin.php'; ?>
-			<section class="admin-contenu">
+	<main<?= $pageAuth ? ' class="main-centre"' : '' ?>>
+	<?php if ($layoutEspace): ?>
+		<div class="espace-layout">
+			<?php require __DIR__ . '/menu_espace_perso.php'; ?>
+			<section class="espace-contenu">
 				<?= $contenu ?>
 			</section>
 		</div>

@@ -5,6 +5,7 @@ require_once __DIR__ . '/../../Commun/Autorisation.php';
 require_once __DIR__ . '/../../Commun/Controller.php';
 require_once __DIR__ . '/../Model/CompteRepository.php';
 require_once __DIR__ . '/../View/CompteView.php';
+require_once __DIR__ . '/../../Liste/Model/ListeRepository.php';
 
 
 class CompteController extends Controller
@@ -74,8 +75,8 @@ class CompteController extends Controller
 	
 
 
-	public function formulaireInscription(): void { $this->vue->afficherFormulaireInscription($this->contexte()); }
-	public function formulaireConnexion(){ $this->vue->afficherFormulaireConnexion($this->contexte()); }
+	public function formulaireInscription(): void { $this->vue->afficherFormulaireInscription($this->contexte(), $this->lireFlash()); }
+	public function formulaireConnexion(){ $this->vue->afficherFormulaireConnexion($this->contexte(), $this->lireFlash()); }
 	public function formulaireMotDePasseOublie(): void { $this->vue->afficherFormulaireMotDePasseOublie($this->contexte()); }
 
 	public function formulaireModification(?int $id): void {
@@ -125,7 +126,8 @@ class CompteController extends Controller
 			$this->erreurFormulaire('Adresse e-mail déjà prise', $urlRetour, $anciens);
 		}
 
-		$this->compteRepository->inscrire(new Compte(0,$pseudo,$mail, $mdp,2));
+		$idCompte = $this->compteRepository->inscrire(new Compte(0,$pseudo,$mail, $mdp,2));
+		(new ListeRepository())->creerListesParDefaut($idCompte);
 		$this->rediriger($this->url('formulaire_connexion'));
 	}
 
@@ -139,6 +141,8 @@ class CompteController extends Controller
 		if($compte === null || !password_verify($mdp,$compte->getMDP())){
 			$this->erreurFormulaire('Identifiant ou mot de passe incorrect', $this->url('formulaire_connexion'), ['mail' => $mail]);
 		}
+
+		(new ListeRepository())->creerListesParDefaut($compte->getId());
 
 		session_regenerate_id(true);
 		$_SESSION["id_compte"]= $compte->getId();
@@ -238,6 +242,9 @@ class CompteController extends Controller
 			$this->erreur(400, "Ce rôle n'existe pas", $retour);
 		}
 		$this->compteRepository->changerRole($id, $role);
+		if ($role === 1) {
+			(new ListeRepository())->creerListePropositions($id);
+		}
 		$this->rediriger($retour);
 	}
 	
