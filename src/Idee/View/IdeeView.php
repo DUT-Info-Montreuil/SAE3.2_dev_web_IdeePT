@@ -70,7 +70,7 @@ class IdeeView extends Vue
 
       echo '
             <!-- Le bouton est un form pour pouvoir envoyer un POST -->
-            <form action="index.php?module=idee" method="POST">
+            <form action="index.php?module=idee#idee-' . e($idee->getId()) . '" method="POST">
 
                 <input type="hidden" name="jeton" value="' . e($_SESSION["jeton"]) . '">
 

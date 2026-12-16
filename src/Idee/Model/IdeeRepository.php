@@ -61,7 +61,6 @@ class IdeeRepository extends BDD
 
         $listeDesIdees = null;
         if (!isset($_SESSION['resultaIdee']) || empty($_SESSION['resultaIdee'])){
-            var_dump($_SESSION['resultaIdee']);
             $ligne = false;
         }else{
             $nbAParcourir = count($_SESSION['resultaIdee']);
