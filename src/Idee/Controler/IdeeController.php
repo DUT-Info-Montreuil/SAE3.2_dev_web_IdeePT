@@ -42,9 +42,10 @@ class IdeeController extends Controller
             exit();
 		}
         if (isset($_POST['id'])) {
-            if (!$this->repository->pressentDansListe($_POST['id'], 'Dislike')) {
-                $this->repository->ajouterDansListe($_POST['id'], 'Like');
+            if ($this->repository->pressentDansListe($_POST['id'], 'Dislike')) {
+                $this->repository->ajouterDansListe($_POST['id'], 'Dislike');
             }
+            $this->repository->ajouterDansListe($_POST['id'], 'Like');
         }
     }
 
@@ -69,9 +70,10 @@ class IdeeController extends Controller
 		}
 
         if (isset($_POST['id'])) {
-            if (!$this->repository->pressentDansListe($_POST['id'], 'Like')) {
-                $this->repository->ajouterDansListe($_POST['id'], 'Dislike');
+            if ($this->repository->pressentDansListe($_POST['id'], 'Like')) {
+                $this->repository->ajouterDansListe($_POST['id'], 'Like');
             }
+            $this->repository->ajouterDansListe($_POST['id'], 'Dislike');
         }
     }
 

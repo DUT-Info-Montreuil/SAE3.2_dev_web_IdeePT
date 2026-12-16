@@ -75,8 +75,8 @@ class CompteController extends Controller
 	
 
 
-	public function formulaireInscription(): void { $this->vue->afficherFormulaireInscription($this->contexte()); }
-	public function formulaireConnexion(){ $this->vue->afficherFormulaireConnexion($this->contexte()); }
+	public function formulaireInscription(): void { $this->vue->afficherFormulaireInscription($this->contexte(), $this->lireFlash()); }
+	public function formulaireConnexion(){ $this->vue->afficherFormulaireConnexion($this->contexte(), $this->lireFlash()); }
 	public function formulaireMotDePasseOublie(): void { $this->vue->afficherFormulaireMotDePasseOublie($this->contexte()); }
 
 	public function formulaireModification(?int $id): void {
