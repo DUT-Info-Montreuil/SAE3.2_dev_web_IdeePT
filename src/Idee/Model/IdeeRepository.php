@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../../Commun/BDD.php';
 require_once __DIR__ . '/Idee.php';
+require_once __DIR__ . '/../../Liste/Model/ListeRepository.php';
 
 class IdeeRepository extends BDD
 {
@@ -24,16 +25,16 @@ class IdeeRepository extends BDD
     public function findByThemeAndTag(string $theme, array $tag)
     {
         if (empty($tag)){
-            $request = self::$pdo->prepare('SELECT idee.id_idee, idee.titre, description From idee Join theme on idee.id_theme = theme.id_theme Where theme.nom = :theme Order By random();');
-            $request->execute(['theme' => $theme]);
+            $request = self::$pdo->prepare('SELECT idee.id_idee, idee.titre, description From idee Join theme on idee.id_theme = theme.id_theme Where theme.nom = :theme and (idee.est_public = 1 or idee.createur = :moi) Order By random();');
+            $request->execute(['theme' => $theme, 'moi' => (int) ($_SESSION['id_compte'] ?? 0)]);
         } else{
             $placeholder = [];
             foreach ($tag as $i => $valeur){
                 $placeholder[] = ':tag'.$i;
             }
             $list = implode(",",$placeholder) ;
-            $request = self::$pdo->prepare('SELECT idee.id_idee, titre, description From idee Join theme on idee.id_theme = theme.id_theme Join etiquette on idee.id_idee = etiquette.id_idee Where nom = :theme And id_tag in ('.$list.') Group by idee.id_idee Order By count(*) Desc, random();' );
-            $param = ['theme' => $theme];
+            $request = self::$pdo->prepare('SELECT idee.id_idee, titre, description From idee Join theme on idee.id_theme = theme.id_theme Join etiquette on idee.id_idee = etiquette.id_idee Where nom = :theme and (idee.est_public = 1 or idee.createur = :moi) And id_tag in ('.$list.') Group by idee.id_idee Order By count(*) Desc, random();' );
+            $param = ['theme' => $theme, 'moi' => (int) ($_SESSION['id_compte'] ?? 0)];
             foreach ($tag as $i => $valeur){
                 $param['tag'.$i] = $valeur;
             }
@@ -55,8 +56,8 @@ class IdeeRepository extends BDD
 
 
     public function findById(int $id){
-        $requeste =  self::$pdo->prepare('SELECT id_idee, titre, description From idee where id_idee = :id;');
-        $requeste->execute(['id' => $id]);
+        $requeste =  self::$pdo->prepare('SELECT id_idee, titre, description From idee where id_idee = :id and (est_public = 1 or createur = :moi);');
+        $requeste->execute(['id' => $id, 'moi' => (int) ($_SESSION['id_compte'] ?? 0)]);
         $ligne = $requeste->fetch(PDO::FETCH_ASSOC);
         return $ligne === false ? null : Idee::ligne($ligne,$this->likeOudisLike($id),$this->pressentDansListe($id, "Favori"));
     }
@@ -152,4 +153,128 @@ class IdeeRepository extends BDD
         return $idees;
     }
 
+  
+    private function sqlEstProposee(string $i = 'i'): string
+    {
+        return 'EXISTS (select 1 from contenu pc inner join liste using(id_liste) inner join compte using(id_compte) where id_idee = ' . $i . '.id_idee and libelle = \'' . ListeRepository::LISTE_PROPOSITIONS . '\' COLLATE NOCASE and id_role = 1)';
+    }
+    
+    public function ideesDuCreateur(int $idCompte): array
+    {
+        $request = self::$pdo->prepare(
+            'SELECT i.id_idee, i.titre, i.description, i.est_public, t.nom AS theme,' . $this->sqlEstProposee('i') . ' AS proposee
+             from idee i inner join theme t ON t.id_theme = i.id_theme where i.createur = :createur order by i.id_idee DESC'
+        );
+        $request->execute(['createur' => $idCompte]);
+        return $request->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function estCreateur(int $idIdee, int $idCompte): ?array
+    {
+        $request = self::$pdo->prepare('SELECT id_idee, titre, est_public FROM idee WHERE id_idee = :id AND createur = :createur');
+        $request->execute(['id' => $idIdee, 'createur' => $idCompte]);
+        $ligne = $request->fetch(PDO::FETCH_ASSOC);
+        return $ligne === false ? null : $ligne;
+    }
+
+    public function proposer(int $idIdee): int
+    {
+        $listes = new ListeRepository();
+        $admins = self::$pdo->query('SELECT id_compte FROM compte WHERE id_role = 1')->fetchAll(PDO::FETCH_COLUMN);
+        self::$pdo->beginTransaction();
+        foreach ($admins as $idAdmin) {
+            $idListe = $listes->creerListePropositions((int) $idAdmin);
+            $request = self::$pdo->prepare('INSERT OR IGNORE INTO contenu (id_liste, id_idee) VALUES (:liste, :idee)');
+            $request->execute(['liste' => $idListe, 'idee' => $idIdee]);
+        }
+        return count($admins);
+    }
+
+    public function ideeExiste(int $idIdee): ?array
+    {
+        $request = self::$pdo->prepare('SELECT id_idee, titre, est_public FROM idee WHERE id_idee = :id');
+        $request->execute(['id' => $idIdee]);
+        $ligne = $request->fetch(PDO::FETCH_ASSOC);
+        return $ligne === false ? null : $ligne;
+    }
+
+    public function ideesPubliques(): array
+    {
+        $request = self::$pdo->query(
+            'SELECT i.id_idee, i.titre, i.description, t.nom AS theme, c.pseudo AS createur
+             FROM idee i
+             JOIN theme t ON t.id_theme = i.id_theme
+             LEFT JOIN compte c ON c.id_compte = i.createur
+             WHERE i.est_public = 1
+             ORDER BY i.id_idee DESC'
+        );
+        return $request->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+
+    public function propositions(): array
+    {
+        $request = self::$pdo->query(
+            'SELECT i.id_idee, i.titre, i.description, t.nom AS theme, c.pseudo AS createur,
+                    (SELECT MIN(pc.date_ajout) FROM contenu pc
+                       JOIN liste pl ON pl.id_liste = pc.id_liste
+                      WHERE pc.id_idee = i.id_idee AND pl.libelle = \'' . ListeRepository::LISTE_PROPOSITIONS . '\' COLLATE NOCASE) AS date_proposition
+             FROM idee i
+             JOIN theme t ON t.id_theme = i.id_theme
+             LEFT JOIN compte c ON c.id_compte = i.createur
+             WHERE i.est_public = 0 AND ' . $this->sqlEstProposee('i') . '
+             ORDER BY date_proposition ASC'
+        );
+        return $request->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function estProposee(int $idIdee): bool
+    {
+        $request = self::$pdo->prepare(
+            'SELECT COUNT(*) FROM idee i WHERE i.id_idee = :id AND i.est_public = 0 AND ' . $this->sqlEstProposee('i')
+        );
+        $request->execute(['id' => $idIdee]);
+        return (int) $request->fetchColumn() > 0;
+    }
+
+    public function accepterProposition(int $idIdee): void
+    {
+        $request = self::$pdo->prepare('UPDATE idee SET est_public = 1 WHERE id_idee = :id');
+        $request->execute(['id' => $idIdee]);
+        $this->retirerDesPropositions($idIdee);
+    }
+
+
+    private function retirerDesPropositions(int $idIdee): void
+    {
+        $request = self::$pdo->prepare(
+            'DELETE FROM contenu
+             WHERE id_idee = :id
+               AND id_liste IN (SELECT l.id_liste FROM liste l
+                                JOIN compte a ON a.id_compte = l.id_compte
+                                WHERE l.libelle = :libelle COLLATE NOCASE AND a.id_role = 1)'
+        );
+        $request->execute(['id' => $idIdee, 'libelle' => ListeRepository::LISTE_PROPOSITIONS]);
+    }
+
+
+    public function refuserProposition(int $idIdee): void
+    {
+        $this->retirerDesPropositions($idIdee);
+    }
+
+    public function rendrePrivee(int $idIdee): void
+    {
+        $request = self::$pdo->prepare('UPDATE idee SET est_public = 0 WHERE id_idee = :id');
+        $request->execute(['id' => $idIdee]);
+    }
+
+ 
+    public function supprimerIdee(int $idIdee): void
+    {
+        foreach (['contenu', 'signalement', 'avis', 'etiquette', 'partage', 'idee'] as $table) {
+            $request = self::$pdo->prepare('DELETE FROM ' . $table . ' WHERE id_idee = :id');
+            $request->execute(['id' => $idIdee]);
+        }
+    }
 }

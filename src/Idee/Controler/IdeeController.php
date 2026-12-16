@@ -8,7 +8,7 @@ class IdeeController extends Controller
 {
     public function __construct(private IdeeRepository $repository, private IdeeView $vue) {}
 
-	protected function module(): string {return 'compte';}
+	protected function module(): string {return 'idee';}
 
 	protected function vue(): Vue {return $this->vue;}
 
@@ -22,7 +22,11 @@ class IdeeController extends Controller
 
     public function detaille(){
         if (isset($_POST['id'])){
-            $this->vue->ficheDetailleIdee($this->repository->findById($_POST['id']), []);
+            $idee = $this->repository->findById((int) $_POST['id']);
+            if ($idee === null) {
+                $this->erreur(404, 'Idée introuvable', 'index.php?module=idee');
+            }
+            $this->vue->ficheDetailleIdee($idee, []);
         }
         else{
             echo 'idée non trouver';
@@ -100,11 +104,99 @@ class IdeeController extends Controller
     }
 
     public function ideeCree(){
-        $id_compte = isset($_SESSION['id_compte']) ? $_SESSION['id_compte'] : null;
-        if ( $id_compte === null) {
-			http_response_code(401);
-			die('Authentification requise');
-		}
-        $this->vue->ideeCree($this->repository->findByCreateur($id_compte));
+        $compte = $this->exiger('idee', 'mes_idees');
+        $this->vue->ideeCree($this->repository->ideesDuCreateur($compte->getId()), $this->contexte());
+    }
+    
+
+    public function proposer(): void
+    {
+        $retour = $this->url('ideeCree');
+        $this->verifierCsrf($retour);
+        $compte = $this->exiger('idee', 'proposer');
+
+        $id = $this->lireId(INPUT_POST, 'id_idee');
+        if ($id === null) {
+            $this->erreur(400, 'Idée invalide', $retour);
+        }
+        $idee = $this->repository->estCreateur($id, $compte->getId());
+        if ($idee === null) {
+            $this->erreur(404, 'Idée introuvable', $retour);
+        }
+        if ((int) $idee['est_public'] === 1) {
+            $this->erreur(409, 'Cette idée est déjà publique', $retour);
+        }
+        if ($this->repository->proposer($id) === 0) {
+            $this->erreur(409, 'Aucun administrateur disponible pour examiner votre proposition', $retour);
+        }
+        $this->rediriger($retour);
+    }
+
+    public function gererIdees(): void
+    {
+        $this->exiger('idee', 'gerer');
+        $this->vue->afficherGestionIdees($this->repository->ideesPubliques(), $this->contexte());
+    }
+
+    public function propositions(): void
+    {
+        $this->exiger('idee', 'propositions');
+        $this->vue->afficherPropositions($this->repository->propositions(), $this->contexte());
+    }
+
+    /** Lit et vérifie l'identifiant d'idée envoyé par un formulaire d'administration. */
+    private function idIdeeAdmin(string $retour): int
+    {
+        $id = $this->lireId(INPUT_POST, 'id_idee');
+        if ($id === null) {
+            $this->erreur(400, 'Idée invalide', $retour);
+        }
+        if ($this->repository->ideeExiste($id) === null) {
+            $this->erreur(404, 'Idée introuvable', $retour);
+        }
+        return $id;
+    }
+
+    public function accepter(): void
+    {
+        $retour = $this->url('propositions');
+        $this->verifierCsrf($retour);
+        $this->exiger('idee', 'accepter');
+        $id = $this->idIdeeAdmin($retour);
+        if (!$this->repository->estProposee($id)) {
+            $this->erreur(409, "Cette idée n'est plus une proposition en attente", $retour);
+        }
+        $this->repository->accepterProposition($id);
+        $this->rediriger($retour);
+    }
+
+    public function refuser(): void
+    {
+        $retour = $this->url('propositions');
+        $this->verifierCsrf($retour);
+        $this->exiger('idee', 'refuser');
+        $id = $this->idIdeeAdmin($retour);
+        $this->repository->refuserProposition($id);
+        $this->rediriger($retour);
+    }
+
+    public function supprimerIdee(): void
+    {
+        $retour = $this->url('gerer');
+        $this->verifierCsrf($retour);
+        $this->exiger('idee', 'supprimer');
+        $id = $this->idIdeeAdmin($retour);
+        $this->repository->supprimerIdee($id);
+        $this->rediriger($retour);
+    }
+
+    public function rendrePrivee(): void
+    {
+        $retour = $this->url('gerer');
+        $this->verifierCsrf($retour);
+        $this->exiger('idee', 'rendre_privee');
+        $id = $this->idIdeeAdmin($retour);
+        $this->repository->rendrePrivee($id);
+        $this->rediriger($retour);
     }
 }
