@@ -5,6 +5,7 @@ require_once __DIR__ . '/../../Commun/Autorisation.php';
 require_once __DIR__ . '/../../Commun/Controller.php';
 require_once __DIR__ . '/../Model/CompteRepository.php';
 require_once __DIR__ . '/../View/CompteView.php';
+require_once __DIR__ . '/../../Liste/Model/ListeRepository.php';
 
 
 class CompteController extends Controller
@@ -241,6 +242,9 @@ class CompteController extends Controller
 			$this->erreur(400, "Ce rôle n'existe pas", $retour);
 		}
 		$this->compteRepository->changerRole($id, $role);
+		if ($role === 1) {
+			(new ListeRepository())->creerListePropositions($id);
+		}
 		$this->rediriger($retour);
 	}
 	

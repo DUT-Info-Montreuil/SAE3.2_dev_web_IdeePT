@@ -14,6 +14,7 @@ $actif = match (true) {
 	$module === 'idee' && $route === 'ideeCree' => 'mes_idees',
 	$module === 'idee' && $route === 'gerer' => 'gerer_idees',
 	$module === 'idee' && $route === 'propositions' => 'propositions',
+	$module === 'signalement' && $route === 'liste' => 'gerer_signalements',
 	$module === 'signalement' => 'signalements',
 	default => '',
 };
@@ -30,6 +31,7 @@ $rubriquesAdmin = [
 	'roles' => ['Gérer les rôles', 'compte', 'gerer_roles'],
 	'gerer_idees' => ['Gérer les idées', 'idee', 'gerer'],
 	'propositions' => ['Propositions d\'idées', 'idee', 'propositions'],
+	'gerer_signalements' => ['Gérer les signalements', 'signalement', 'liste'],
 ];
 
 $afficherRubriques = function (array $rubriques) use ($actif): void {

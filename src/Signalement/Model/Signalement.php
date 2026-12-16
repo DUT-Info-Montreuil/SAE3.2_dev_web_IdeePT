@@ -7,7 +7,7 @@ class Signalement
 		'incorrect' => 'Information incorrecte',
 		'doublon' => 'Doublon',
 		'spam' => 'Spam ou publicité',
-		'autre' => 'Autre (précisez)',
+		'autre' => 'Autre',
 	];
 
 	public const STATUTS = [

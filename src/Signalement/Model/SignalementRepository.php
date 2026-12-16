@@ -61,7 +61,7 @@ class SignalementRepository extends BDD
 		return $signalments;
 	}
 
-	public function findAllTrie(?string $statut = null, string $tri = 'date', string $ordre = 'desc'): array
+	public function findAllTrie(?string $statut = null, string $tri = 'date_signalement', string $ordre = 'desc'): array
 	{
 		$sql = 'SELECT s.id_compte, s.id_idee, s.motif, ' . self::SQL_STATUT . ' AS statut, s.date_signalement,
 		               i.titre, c.pseudo

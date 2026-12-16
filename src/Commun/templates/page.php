@@ -21,7 +21,7 @@
 		'compte' => ['utilisateur', 'admin', 'formulaire_modification', 'gerer_roles'],
 		'liste' => ['', 'mes_listes', 'voir', 'favoris'],
 		'idee' => ['ideeCree', 'gerer', 'propositions'],
-		'signalement' => ['mes_signalements'],
+		'signalement' => ['mes_signalements', 'liste'],
 	];
 	$layoutEspace = ($contexte['connecte'] ?? false)
 		&& in_array($route, $pagesEspace[$module] ?? [], true);

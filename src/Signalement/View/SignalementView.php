@@ -103,8 +103,7 @@ class SignalementView extends Vue
 	private function enteteTri(string $cle, ?string $filtre, string $tri, string $ordre): string
 	{
 		$actif = $cle === $tri;
-		// 1er clic : plus récent d'abord pour la date, A→Z / en attente d'abord sinon ; clic suivant : inverse
-		$prochain = $actif ? ($ordre === 'asc' ? 'desc' : 'asc') : ($cle === 'date' ? 'desc' : 'asc');
+		$prochain = $actif ? ($ordre === 'asc' ? 'desc' : 'asc') : ($cle === 'date_signalement' ? 'desc' : 'asc');
 		$fleche = $actif ? ($ordre === 'asc' ? ' ▲' : ' ▼') : '';
 		$aria = $actif ? ($ordre === 'asc' ? 'ascending' : 'descending') : 'none';
 		return '<th scope="col" aria-sort="' . $aria . '"><a href="' . $this->urlListe($filtre, $cle, $prochain) . '"'
@@ -142,7 +141,7 @@ class SignalementView extends Vue
 					<th scope="col">Idée</th>
 					' . $this->enteteTri('motif', $filtre, $tri, $ordre) . '
 					<th scope="col">Signalé par</th>
-					' . $this->enteteTri('date', $filtre, $tri, $ordre) . '
+					' . $this->enteteTri('date_signalement', $filtre, $tri, $ordre) . '
 					' . $this->enteteTri('statut', $filtre, $tri, $ordre) . '
 					<th scope="col">Action</th>
 				</tr></thead>

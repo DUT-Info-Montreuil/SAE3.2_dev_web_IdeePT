@@ -65,8 +65,8 @@ class CompteRepository extends BDD
 		return $comptes;
 	}
 
-	public function changerRole(int $id, int $role): void {
-		$requete = self::$pdo->prepare('UPDATE Compte SET role = :role WHERE id_compte = :id');
-		$requete->execute(['role' => $role,'id' => $id]);
+	public function changerRole(int $id_compte, int $id_role): void {
+		$requete = self::$pdo->prepare('UPDATE Compte SET id_role = :role WHERE id_compte = :id');
+		$requete->execute(['role' => $id_role,'id' => $id_compte]);
 	}
 }
