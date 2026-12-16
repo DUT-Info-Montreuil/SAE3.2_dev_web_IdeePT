@@ -14,7 +14,7 @@ class IdeeView extends Vue
 
       echo'<div class="listeIdee" id="listeIdee">';
       foreach($idees as $idee){
-            $this->afficherIdee($idee);
+            $this->afficherIdeeScrollable($idee);
       }
       echo '</div>';
 
@@ -102,18 +102,18 @@ class IdeeView extends Vue
 
 
 
-  private function afficherIdee(Idee $idee){
+  private function afficherIdeeScrollable(Idee $idee){
       echo'
         <table class="postIdee" id="idee-' . e($idee->getId()) . '">
           <tr>
             <td>
-              
+
             </td>
             <td>
               <img class="buttonReaction" src="../ressource/img/favori.png" alt="mettre en favorie">   <!--jai généré les image avec claud faudra les changé surtous que je pense ça risque d être compiqué à cliquer dessus-->
             </td>
             <td>
-              
+
             </td>
           </tr>
           <tr>
@@ -129,8 +129,8 @@ class IdeeView extends Vue
                     <img class="buttonReaction" src="../ressource/img/signaler.png" alt="dislike">
                   </td>
                 </tr>
-              </table>      
-              
+              </table>
+
             </td>
             <td>';
       if ($idee !== NULL){
@@ -155,10 +155,15 @@ class IdeeView extends Vue
       echo  '</td>
           </tr>
         </table>
-        
-        
-        
+
+
+
         ';
+  }
+
+private function afficherIdee(Idee $idee){
+      echo '<h1>'.e($idee->getTitre()).'</h1>';
+      echo '<h3>'.e($idee->getDescription()).'</h3>';
   }
 
   public function ficheDetailleIdee(Idee $idee, array $avis){
