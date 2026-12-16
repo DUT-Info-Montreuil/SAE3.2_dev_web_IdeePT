@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="../CSS/recherche.css" />
     <link rel="stylesheet" href="../CSS/main.css" />
     <link rel="stylesheet" href="../CSS/espacePerso.css" />
+    <link rel="stylesheet" href="../CSS/signalement.css" />
     <link rel="stylesheet" href="../CSS/auth.css" />
 </head>
 <body>

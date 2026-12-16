@@ -21,11 +21,15 @@ class Signalement
 		private int $idIdee,
 		private string $motif,
 		private string $statut,
-		private string $date,
+		private string $date_signalement,
+		private ?string $titreIdee = null,
+		private ?string $pseudo = null,
 	) {}
 	public function getIdCompte(): int { return $this->idCompte; }
 	public function getIdIdee(): int { return $this->idIdee; }
 	public function getMotif(): string { return $this->motif; }
 	public function getStatut(): string { return $this->statut; }
-	public function getDate(): string { return $this->date; }
+	public function getDate(): string { return $this->date_signalement; }
+	public function getTitreIdee(): ?string { return $this->titreIdee; }
+	public function getPseudo(): ?string { return $this->pseudo; }
 }

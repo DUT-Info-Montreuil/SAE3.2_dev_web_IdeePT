@@ -2,13 +2,18 @@
 require_once __DIR__ . '/../../Commun/Xss.php';
 require_once __DIR__ . '/../../Compte/Model/Compte.php';
 require_once __DIR__ . '/../../Commun/Vue.php';
+require_once __DIR__ . '/../../Signalement/View/SignalementView.php';
 
 
 class IdeeView extends Vue
 {
-    public function afficherRecherche(array $themeTag, ?Idee $idee, int $emplacement, array $contexte = []){
+    public function afficherRecherche(array $themeTag, ?Idee $idee, int $emplacement, array $contexte = [], ?string $info = null){
 
 		  $this->debutContenu();
+
+      if ($info !== null) {
+        echo '<p class="message-info" role="status">' . e($info) . '</p>';
+      }
 
       if (empty($_SESSION['id_compte'])) {
         echo "Vide ou invalide";
@@ -51,7 +56,7 @@ class IdeeView extends Vue
                 </tr>
                 <tr>
                   <td>
-                    <img class="buttonReaction" src="../ressource/img/signaler.png" alt="dislike">
+                    ' . $this->boutonSignaler($idee, $emplacement) . '
                   </td>
                 </tr>
               </table>      
@@ -83,6 +88,21 @@ class IdeeView extends Vue
         
         ';
 		$this->afficherPage('Trouver une idée', $contexte);
+  }
+
+
+  private function boutonSignaler(?Idee $idee, int $emplacement): string
+  {
+      if ($idee === null) {
+          return '';
+      }
+      $image = '<img class="buttonReaction" src="../ressource/img/signaler.png" alt="Signaler cette idée" width="35">';
+      if (empty($_SESSION['id_compte'])) {
+          return '<a href="index.php?module=compte&amp;route=formulaire_connexion" title="Connectez-vous pour signaler">' . $image . '</a>';
+      }
+      return '<button type="button" class="btn-signaler" title="Signaler cette idée"
+                  onclick="document.getElementById(\'dialogSignaler\').showModal()">' . $image . '</button>'
+          . (new SignalementView())->blocSignalement($idee->getId(), $idee->getTitre(), $emplacement);
   }
 
   private function afficherFormulaireCritere(array $themeTag){
@@ -205,6 +225,8 @@ class IdeeView extends Vue
       </div>'  ;
     $this->afficherPage('crée idée');
   }
+
+
 
   private function formulaireIdee(string $route, string $texte, int $idIdee, string $classe = '', string $confirmation = ''): string
   {

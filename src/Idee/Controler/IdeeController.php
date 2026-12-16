@@ -17,7 +17,9 @@ class IdeeController extends Controller
         if (isset($_POST['theme'])){
             $this->repository->findByThemeAndTag($_POST['theme'],[]);
         }
-        $this->vue->afficherRecherche($this->repository->getThemeTag(), $this->repository->pacourirTheme($emplacement), $emplacement);
+        $info = $_SESSION['info'] ?? null;
+        unset($_SESSION['info']);
+        $this->vue->afficherRecherche($this->repository->getThemeTag(), $this->repository->pacourirTheme($emplacement), $emplacement, $this->contexte(), $info);
     }
 
     public function detaille(){
@@ -109,6 +111,7 @@ class IdeeController extends Controller
     }
     
 
+
     public function proposer(): void
     {
         $retour = $this->url('ideeCree');
@@ -132,6 +135,8 @@ class IdeeController extends Controller
         $this->rediriger($retour);
     }
 
+
+    
     public function gererIdees(): void
     {
         $this->exiger('idee', 'gerer');

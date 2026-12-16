@@ -181,7 +181,6 @@ class IdeeRepository extends BDD
     {
         $listes = new ListeRepository();
         $admins = self::$pdo->query('SELECT id_compte FROM compte WHERE id_role = 1')->fetchAll(PDO::FETCH_COLUMN);
-        self::$pdo->beginTransaction();
         foreach ($admins as $idAdmin) {
             $idListe = $listes->creerListePropositions((int) $idAdmin);
             $request = self::$pdo->prepare('INSERT OR IGNORE INTO contenu (id_liste, id_idee) VALUES (:liste, :idee)');
