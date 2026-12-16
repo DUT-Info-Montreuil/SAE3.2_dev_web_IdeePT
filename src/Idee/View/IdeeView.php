@@ -2,13 +2,19 @@
 require_once __DIR__ . '/../../Commun/Xss.php';
 require_once __DIR__ . '/../../Compte/Model/Compte.php';
 require_once __DIR__ . '/../../Commun/Vue.php';
+require_once __DIR__ . '/../../Signalement/View/SignalementView.php';
 
 
 class IdeeView extends Vue
 {
-    public function afficherRecherche(array $themeTag, Array $idees ,int $emplacement, array $contexte = []){
+
+    public function afficherRecherche(array $themeTag, array $idees, int $emplacement, array $contexte = [], ?string $info = null){
 
 		  $this->debutContenu();
+
+      if ($info !== null) {
+        echo '<p class="message-info" role="status">' . e($info) . '</p>';
+      }
 
       $this->afficherFormulaireCritere($themeTag);
 
@@ -19,6 +25,21 @@ class IdeeView extends Vue
       echo '</div>';
 
       $this->afficherPage('Trouver une idée', $contexte);
+  }
+
+
+  private function boutonSignaler(?Idee $idee): string
+  {
+      if ($idee === null) {
+          return '';
+      }
+      $image = '<img class="buttonReaction" src="../ressource/img/signaler.png" alt="Signaler cette idée" width="35">';
+      if (empty($_SESSION['id_compte'])) {
+          return '<a href="index.php?module=compte&amp;route=formulaire_connexion" title="Connectez-vous pour signaler">' . $image . '</a>';
+      }
+      return '<button type="button" class="btn-signaler" title="Signaler cette idée"
+                  onclick="document.getElementById(\'dialogSignaler\').showModal()">' . $image . '</button>'
+          . (new SignalementView())->blocSignalement($idee->getId(), $idee->getTitre(), 0);
   }
 
   private function afficherFormulaireCritere(array $themeTag){
@@ -107,7 +128,10 @@ class IdeeView extends Vue
   private function afficherFavori(Idee $idee){
       $this->afficherBouton($idee,"favori","favori.png","favori-actif.png",$idee->getisFavori());
   }
-  
+
+   private function afficherSignaler(Idee $idee){
+         echo $this->boutonSignaler($idee);
+   }
 
 
   private function afficherIdeeScrollable(Idee $idee){
@@ -117,9 +141,11 @@ class IdeeView extends Vue
             <td>
 
             </td>
-            <td>
-              <img class="buttonReaction" src="../ressource/img/favori.png" alt="mettre en favorie">   <!--jai généré les image avec claud faudra les changé surtous que je pense ça risque d être compiqué à cliquer dessus-->
-            </td>
+            <td>';
+                 if ($idee != null) {
+                        $this->afficherFavori($idee);
+                                          }
+                 echo'</td>
             <td>
 
             </td>
@@ -128,14 +154,18 @@ class IdeeView extends Vue
             <td>
               <table>
                 <tr>
-                  <td>
-                    <img class="buttonReaction" src="../ressource/img/dislike.png" alt="dislike">
-                  </td>
+                  <td>';
+                    if ($idee != null) {
+                        $this->afficherDislike($idee);
+                        }
+                  echo'</td>
                 </tr>
                 <tr>
-                  <td>
-                    <img class="buttonReaction" src="../ressource/img/signaler.png" alt="dislike">
-                  </td>
+                  <td>';
+                    if ($idee != null) {
+                         $this->afficherSignaler($idee);
+                         }
+                  echo'</td>
                 </tr>
               </table>
 
@@ -204,17 +234,100 @@ private function afficherIdee(Idee $idee){
     $this->afficherPage('crée idée');
   }
 
-  public function ideeCree(array $idees){
-    $this->debutContenu();
-    echo '
-      <div>
-        <a href="index.php?module=idee&route=formulaireAjout"> Nouvelle Idee </a>';
-        foreach($idees as $idee){
-           $this->afficherIdee($idee);
-        }
-    echo '
-      </div>';
-      $this->afficherPage('idée perso');
+
+
+  private function formulaireIdee(string $route, string $texte, int $idIdee, string $classe = '', string $confirmation = ''): string
+  {
+      $onsubmit = $confirmation === '' ? '' : ' onsubmit="return confirm(\'' . e($confirmation) . '\');"';
+      return '<form action="index.php?module=idee&amp;route=' . e($route) . '" method="post"' . $onsubmit . '>
+                <input type="hidden" name="jeton" value="' . e($_SESSION['jeton'] ?? '') . '">
+                <input type="hidden" name="id_idee" value="' . $idIdee . '">
+                <button type="submit"' . ($classe === '' ? '' : ' class="' . e($classe) . '"') . '>' . e($texte) . '</button>
+              </form>';
+  }
+
+  private function badgeStatut(array $idee): string
+  {
+      if ((int) $idee['est_public'] === 1) {
+          return '<span class="badge badge-public">Publique</span>';
+      }
+      if ((int) $idee['proposee'] === 1) {
+          return '<span class="badge badge-attente">Proposition en attente</span>';
+      }
+      return '<span class="badge badge-prive">Privée</span>';
+  }
+
+  public function ideeCree(array $idees, array $contexte = []): void
+  {
+      $this->debutContenu();
+      echo '<h1>Mes idées créées</h1>';
+      if ($idees === []) {
+          echo '<p>Vous n\'avez pas encore créé d\'idée.</p>';
+      }
+      foreach ($idees as $idee) {
+          echo '<section class="carte-ligne">
+                  <div>
+                      <p><strong>' . e($idee['titre']) . '</strong> ' . $this->badgeStatut($idee) . '</p>
+                      <p>' . e($idee['description']) . '</p>
+                      <p class="discret">Thème : ' . e($idee['theme']) . '</p>
+                  </div>
+                  <div class="carte-actions">';
+          if ((int) $idee['est_public'] === 0 && (int) $idee['proposee'] === 0) {
+              echo $this->formulaireIdee('proposer', 'Proposer au public', (int) $idee['id_idee']);
+          }
+          echo '</div>
+              </section>';
+      }
+      echo '<p><a href="index.php?module=idee&amp;route=formulaireAjout">Créer une nouvelle idée</a></p>';
+      $this->afficherPage('Mes idées créées', $contexte);
+  }
+
+  public function afficherGestionIdees(array $idees, array $contexte = []): void
+  {
+      $this->debutContenu();
+      echo '<h1>Gérer les idées</h1>
+            <p>Idées publiques (' . count($idees) . '). Les idées privées ne sont pas affichées.</p>';
+      if ($idees === []) {
+          echo '<p>Aucune idée publique.</p>';
+      }
+      foreach ($idees as $idee) {
+          echo '<section class="carte-ligne">
+                  <div>
+                      <p><strong>' . e($idee['titre']) . '</strong></p>
+                      <p>' . e($idee['description']) . '</p>
+                      <p class="discret">Thème : ' . e($idee['theme']) . ' · Créée par ' . e($idee['createur'] ?? 'compte supprimé') . '</p>
+                  </div>
+                  <div class="carte-actions">'
+                  . $this->formulaireIdee('rendre_privee', 'Rendre privée', (int) $idee['id_idee'], '', 'Rendre cette idée privée ?')
+                  . $this->formulaireIdee('supprimer', 'Supprimer', (int) $idee['id_idee'], 'danger', 'Supprimer définitivement cette idée ?')
+                  . '</div>
+              </section>';
+      }
+      $this->afficherPage('Gérer les idées', $contexte);
+  }
+
+  public function afficherPropositions(array $propositions, array $contexte = []): void
+  {
+      $this->debutContenu();
+      echo '<h1>Propositions d\'idées</h1>
+            <p>Idées privées que leur créateur propose de rendre publiques (' . count($propositions) . ').</p>';
+      if ($propositions === []) {
+          echo '<p>Aucune proposition en attente.</p>';
+      }
+      foreach ($propositions as $idee) {
+          echo '<section class="carte-ligne">
+                  <div>
+                      <p><strong>' . e($idee['titre']) . '</strong></p>
+                      <p>' . e($idee['description']) . '</p>
+                      <p class="discret">Thème : ' . e($idee['theme']) . ' · Proposée par ' . e($idee['createur'] ?? 'compte supprimé') . ' le ' . e($idee['date_proposition']) . '</p>
+                  </div>
+                  <div class="carte-actions">'
+                  . $this->formulaireIdee('accepter', 'Accepter', (int) $idee['id_idee'])
+                  . $this->formulaireIdee('refuser', 'Refuser', (int) $idee['id_idee'], 'danger')
+                  . '</div>
+              </section>';
+      }
+      $this->afficherPage('Propositions d\'idées', $contexte);
   }
 
 }

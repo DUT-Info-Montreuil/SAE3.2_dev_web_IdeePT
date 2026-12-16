@@ -1,0 +1,173 @@
+/* Espace personnel : barre latérale à gauche, page à droite */
+.espace-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  width: min(100% - 40px, 1320px);
+  margin: 24px auto 40px;
+}
+
+.espace-menu,
+.espace-contenu {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+.espace-menu {
+  position: sticky;
+  top: 90px;
+  padding: 20px 12px;
+}
+
+.espace-menu h2 {
+  margin: 0 12px 10px;
+  font-size: 1.1rem;
+}
+
+.espace-menu h2.menu-titre {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.espace-menu ul {
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.espace-menu li a {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--heading);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.espace-menu li a:hover {
+  background: var(--page);
+  color: var(--accent-dark);
+}
+
+.espace-menu li a.actif {
+  background: rgba(14, 162, 189, .12);
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+
+.espace-menu form {
+  margin: 14px 0 0;
+  padding: 14px 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.espace-menu form button { width: 100%; }
+
+.espace-contenu {
+  min-height: 320px;
+  padding: 28px 32px;
+}
+
+.espace-contenu h1 { margin-top: 0; }
+
+/* Formulaires */
+.espace-contenu form label {
+  display: block;
+  margin: 14px 0 4px;
+  font-weight: 500;
+}
+
+.espace-contenu input[type="text"],
+.espace-contenu input[type="email"],
+.espace-contenu input[type="password"],
+.espace-contenu select {
+  width: 100%;
+  max-width: 420px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.espace-contenu form button { margin-top: 16px; }
+
+/* Profil */
+.profil {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 24px;
+  margin: 0 0 20px;
+}
+.profil dt { color: var(--muted); font-weight: 500; }
+.profil dd { margin: 0; }
+
+.espace-contenu a.bouton {
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+.espace-contenu a.bouton:hover { background: var(--accent-dark); color: #fff; }
+
+/* Lignes de liste : comptes, listes, idées, signalements */
+.compte-carte,
+.carte-ligne {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 24px;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.compte-carte p,
+.carte-ligne p { margin: 0 0 4px; }
+
+.carte-ligne .discret { color: var(--muted); font-size: .9rem; }
+
+.compte-actions,
+.carte-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.compte-carte form,
+.carte-ligne form,
+.carte-actions form { display: flex; gap: 8px; align-items: center; margin: 0; }
+
+.compte-carte form button,
+.carte-ligne form button { margin: 0; }
+.compte-carte select { width: auto; }
+
+.carte-ligne form button.danger { background: #d64545; }
+.carte-ligne form button.danger:hover { background: #b83232; }
+
+/* Étiquettes de statut */
+.badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+.badge-public { background: #e3f6ec; color: #1b7a47; }
+.badge-prive { background: #eef1f4; color: #485664; }
+.badge-attente { background: #fff3da; color: #946200; }
+
+@media (max-width: 800px) {
+  .espace-layout { grid-template-columns: 1fr; }
+  .espace-menu { position: static; }
+  .espace-contenu { padding: 20px 16px; }
+  .compte-carte,
+  .carte-ligne { grid-template-columns: 1fr; }
+}

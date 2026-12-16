@@ -46,7 +46,7 @@ abstract class Controller
 	protected function compteConnecte(): ?Compte
 	{
 		$compteRepository = new CompteRepository();
-		if ($this->compteConnecte == null) {
+		if ($this->compteConnecte === null) {
 			$id = $_SESSION['id_compte'] ?? null;
 			$this->compteConnecte = is_int($id) ? $compteRepository->findById($id) : null;
 		}
@@ -57,7 +57,7 @@ abstract class Controller
 	{
 		$compte = $this->compteConnecte();
 		if ($compte === null) {
-			return ['connecte' => false, 'nom' => '', 'peutGererRoles' => false, 'peutModerer' => false];
+			return ['connecte' => false, 'nom' => '', 'estAdmin' => false, 'peutGererRoles' => false, 'peutModerer' => false];
 		}
 		$role = $compte->getRole();
 		return [

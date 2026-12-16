@@ -167,20 +167,28 @@ class CompteView extends Vue
 		$this->afficherPage('Gestion des comptes', $contexte);
 	}
 
-	public function afficherPageUtilisateur($compte, array $contexte = []): void {
+	private function afficherPageCompte(Compte $compte, array $contexte, string $titrePage): void {
+		$roles = [1 => 'Administrateur', 2 => 'Utilisateur'];
 		$this->debutContenu();
-		echo '<h1>Bienvenue, utilisateur ' . e($compte->getPseudo()) . '</h1>
+		echo '<h1>Mon profil</h1>
+			<dl class="profil">
+				<dt>Pseudo</dt>
+				<dd>' . e($compte->getPseudo()) . '</dd>
+				<dt>Mail</dt>
+				<dd>' . e($compte->getMail()) . '</dd>
+				<dt>Rôle</dt>
+				<dd>' . e($roles[$compte->getRole()] ?? 'Inconnu') . '</dd>
+			</dl>
+			<p><a class="bouton" href="index.php?module=compte&amp;route=formulaire_modification">Modifier mon compte</a></p>
 		';
-		$this->lien('compte','formulaire_modification', 'Modifier son compte');
-		$this->boutonPost('compte', 'deconnecter', 'Se déconnecter');
-		$this->afficherPage('Mon espace : ' . $compte->getPseudo(), $contexte);
+		$this->afficherPage($titrePage, $contexte);
 	}
 
-	public function afficherPageAdmin($compte, array $contexte = []): void {
-		$this->debutContenu();
-		echo '<h1>Bienvenue, ' . e($compte->getPseudo()) . '</h1>
-			<p>Espace administrateur : choisissez une rubrique dans le menu de gauche.</p>
-		';
-		$this->afficherPage('Administration : ' . $compte->getPseudo(), $contexte);
+	public function afficherPageUtilisateur(Compte $compte, array $contexte = []): void {
+		$this->afficherPageCompte($compte, $contexte, 'Mon profil : ' . $compte->getPseudo());
+	}
+
+	public function afficherPageAdmin(Compte $compte, array $contexte = []): void {
+		$this->afficherPageCompte($compte, $contexte, 'Mon profil : ' . $compte->getPseudo());
 	}
 }

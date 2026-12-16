@@ -26,6 +26,9 @@ class SignalementRouteur
 			case 'liste':
 				$this->controller->liste();
 				break;
+			case 'mes_signalements':
+				$this->controller->mesSignalements();
+				break;
 
 
 			case 'signaler':

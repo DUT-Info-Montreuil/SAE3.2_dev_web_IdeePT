@@ -53,51 +53,92 @@ class SignalementController extends Controller
 			$this->erreur(400, 'Motif invalide', $retour);
 		}
 
-		$details = trim((string) ($_POST['details'] ?? ''));
-		if (mb_strlen($details) > 500) {
+
+		$details = $motif === 'autre' ? trim((string) ($_POST['details'] ?? '')) : '';
+		if (strlen($details) > 500) {
 			$this->erreur(400, 'Les précisions ne doivent pas dépasser ' . 500 . ' caractères', $retour);
 		}
-		if ($motif === 'autre' && mb_strlen($details) < 10) {
+		if ($motif === 'autre' && strlen($details) < 10) {
 			$this->erreur(400, 'Merci de préciser le motif', $retour);
 		}
 
 		if ($this->signalementRepository->dejaSignale($compte->getId(), $idIdee)) {
-			$this->erreur(409, 'Vous avez déjà signalé cette idée', self::URL_IDEES);
+			$_SESSION['info'] = 'Vous avez déjà signalé cette idée.';
+			$this->rediriger($this->urlRecherche());
 		}
 
-		$this->vue->afficherMessage('Merci !', 'Votre signalement a bien été envoyé à la modération.', self::URL_IDEES, $this->contexte(), 'Retour aux idées');
+		$texteMotif = Signalement::MOTIFS[$motif] . ($details !== '' ? ' : ' . $details : '');
+		$this->signalementRepository->creer($compte->getId(), $idIdee, $texteMotif);
+
+		$_SESSION['info'] = 'Merci, votre signalement a bien été envoyé à la modération.';
+		$this->rediriger($this->urlRecherche());
+	}
+
+
+	private function urlRecherche(): string
+	{
+		$emplacement = filter_input(INPUT_POST, 'emplacement', FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+		return self::URL_IDEES . '&route=recherche' . (is_int($emplacement) ? '&emplacement=' . $emplacement : '');
+	}
+
+	public function mesSignalements(): void
+	{
+		$compte = $this->exiger('signalement', 'mes_signalements');
+		$this->vue->afficherMesSignalements($this->signalementRepository->mesSignalements($compte->getId()), $this->contexte());
+	}
+
+
+	private function parametresListe(array $source): array
+	{
+		$statut = $source['statut'] ?? null;
+		if (!is_string($statut) || !array_key_exists($statut, Signalement::STATUTS)) {
+			$statut = null;
+		}
+		$tri = $source['tri'] ?? 'date_signalement';
+		if (!is_string($tri) || !array_key_exists($tri, SignalementRepository::TRIS)) {
+			$tri = 'date_signalement';
+		}
+		$ordre = (($source['ordre'] ?? 'desc') === 'asc') ? 'asc' : 'desc';
+		return [$statut, $tri, $ordre];
 	}
 
 	public function liste(): void
 	{
 		$this->exiger('signalement', 'gerer_signalement');
+		[$statut, $tri, $ordre] = $this->parametresListe($_GET);
 
-		$statut = $_GET['statut'] ?? null;
-		if (!is_string($statut) || !array_key_exists($statut, Signalement::STATUTS)) {
-			$statut = null;
-		}
-
-		$this->vue->afficherListe($this->signalementRepository->findAll($statut),$statut,$this->signalementRepository->compterParStatut('en_attente'),$this->contexte());
+		$this->vue->afficherListe(
+			$this->signalementRepository->findAllTrie($statut, $tri, $ordre),
+			$statut,
+			$tri,
+			$ordre,
+			$this->signalementRepository->compterParStatut('en_attente'),
+			$this->contexte()
+		);
 	}
 
 	public function changerStatut(): void
 	{
 		$this->verifierCsrf();
 		$this->exiger('signalement', 'traiter');
-		$retour = $this->url('liste');
+
+		[$filtre, $tri, $ordre] = $this->parametresListe(['statut' => $_POST['filtre'] ?? null, 'tri' => $_POST['tri'] ?? null, 'ordre' => $_POST['ordre'] ?? null]);
+		$params = ['tri' => $tri, 'ordre' => $ordre];
+		if ($filtre !== null) {
+			$params['statut'] = $filtre;
+		}
+		$retour = $this->url('liste', $params);
 
 		$id_compte = $this->lireId(INPUT_POST, 'id_compte_signalement');
 		$id_idee = $this->lireId(INPUT_POST, 'id_idee_signalement');
 		$statut = $_POST['statut'] ?? '';
-		$filtre = $_POST['filtre'] ?? '';
 
 		if ($id_compte === null || $id_idee === null || !is_string($statut) || !array_key_exists($statut, Signalement::STATUTS)) {
 			$this->erreur(400, 'Requête invalide', $retour);
 		}
-
-		$this->signalementRepository->changerStatut($id_compte, $id_idee, $statut);
-
-		$params = (is_string($filtre) && array_key_exists($filtre, Signalement::STATUTS)) ? ['statut' => $filtre] : [];
-		$this->rediriger($this->url('liste', $params));
+		if ($this->signalementRepository->changerStatut($id_compte, $id_idee, $statut) === 0) {
+			$this->erreur(404, 'Signalement introuvable', $retour);
+		}
+		$this->rediriger($retour);
 	}
 }
