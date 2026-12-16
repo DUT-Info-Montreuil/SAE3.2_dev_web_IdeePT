@@ -16,6 +16,8 @@ require_once __DIR__ . '/../src/Compte/CompteRouteur.php';
 require_once __DIR__ . '/../src/Idee/IdeeRouteur.php';
 require_once __DIR__ . '/../src/Signalement/SignalementRouteur.php';
 require_once __DIR__ . '/../src/Liste/ListeRouteur.php';
+require_once __DIR__ . '/../src/Avis/AvisRouteur.php';
+require_once __DIR__ . '/../src/Accueil/Controler/AccueilController.php';
 
 Csrf::jeton();
 
@@ -41,8 +43,14 @@ elseif ($module === 'liste') {
 	);
 	$listeRouteur->router();
 }
+elseif ($module === 'avis') {
+	$avisRouteur = new AvisRouteur(
+		new AvisController(new AvisRepository(), new AvisView())
+	);
+	$avisRouteur->router();
+}
 elseif ($module=== 'Accueil') {
-    $controler = new AccueilController(new AccueilView());
+    $controler = new AccueilController(new AccueilView(), new AvisRepository());
     $controler->afficher();
 }
 else {

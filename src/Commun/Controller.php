@@ -57,7 +57,7 @@ abstract class Controller
 	{
 		$compte = $this->compteConnecte();
 		if ($compte === null) {
-			return ['connecte' => false, 'nom' => '', 'estAdmin' => false, 'peutGererRoles' => false, 'peutModerer' => false];
+			return ['connecte' => false, 'nom' => '', 'estAdmin' => false, 'peutGererRoles' => false, 'peutModerer' => false, 'peutModererAvis' => false];
 		}
 		$role = $compte->getRole();
 		return [
@@ -66,6 +66,7 @@ abstract class Controller
 			'estAdmin' => $role === 1,
 			'peutGererRoles' => Autorisations::peut($role, 'compte', 'gerer_roles'),
 			'peutModerer' => Autorisations::peut($role, 'signalement', 'lister'),
+			'peutModererAvis' => Autorisations::peut($role, 'avis', 'moderer'),
 		];
 	}
 

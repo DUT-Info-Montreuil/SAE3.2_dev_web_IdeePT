@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="../CSS/espacePerso.css" />
     <link rel="stylesheet" href="../CSS/signalement.css" />
     <link rel="stylesheet" href="../CSS/auth.css" />
+    <link rel="stylesheet" href="../CSS/avis.css" />
 </head>
 <body>
 	<?php

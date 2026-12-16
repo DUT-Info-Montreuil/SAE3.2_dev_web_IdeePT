@@ -8,12 +8,14 @@ class Autorisations{
 			'idee' => ['*'],
 			'liste' => ['*'],
 			'signalement' => ['*'],
+			'avis' => ['*'],
 		],
 		2 => [
 			'compte' => ['utilisateur', 'modifier', 'supprimer', 'mot_de_passe_oublie'],
 			'idee' => ['mes_idees', 'proposer'],
 			'liste' => ['gerer_liste'],
 			'signalement' => ['signaler', 'mes_signalements'],
+			'avis' => ['poster', 'supprimer'],
 		],
 	];
 
