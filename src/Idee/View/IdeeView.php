@@ -105,14 +105,14 @@ class IdeeView extends Vue
                   src="../ressource/img/'.e($image).'"
                   alt="'.e($action).'"
                   width="35"
-              >';
+              class="buttonReaction">';
     }else{
           echo'<input
                   type="image"
                   src="../ressource/img/'.e($imageActive).'"
                   alt="'.e($action).'"
                   width="35"
-                >';
+                class="buttonReaction">';
     }
        echo '</form>';
   }
