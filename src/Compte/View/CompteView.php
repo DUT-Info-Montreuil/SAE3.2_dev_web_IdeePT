@@ -1,183 +1,194 @@
 <?php
 require_once __DIR__ . '/../Model/Compte.php';
-require_once __DIR__ . '/../../Commun/Xss.php';
-require_once __DIR__ . '/../../Commun/Csrf.php';
 require_once __DIR__ . '/../../Commun/Autorisation.php';
+require_once __DIR__ . '/../../Commun/Vue.php';
 
-class CompteView
+class CompteView extends Vue
 {
-
-	private function debutHtml(string $titre): void {
-?>
-<!doctype html>
-<html lang="fr">
-<head>
-	<meta charset="utf-8">
-	<title><?= e($titre) ?></title>
-</head>
-<body>
-	<main>
-		<h1><?= e($titre) ?></h1>
-<?php
+	private function lien(string $module, string $route, string $texte): void
+	{
+		echo '<a href="index.php?module=' . e($module) . '&amp;route=' . e($route) . '">' . e($texte) . '</a> ';
 	}
 
-	private function finHtml(): void {
-?>
-	</main>
-</body>
-</html>
-<?php
+	private function boutonPost(string $module, string $route, string $texte): void {
+		echo '<form action="index.php?module=' . e($module) . '&amp;route=' . e($route) . '" method="post">
+					<input type="hidden" name="jeton" value="' . e($_SESSION["jeton"]) . '">
+					<button type="submit">' . e($texte) . '</button>
+				</form>
+		';
 	}
 
 
-	public function afficherFormulaireInscription(): void {
-		$this->debutHtml('Inscription');
-		?>
+	private function messageErreur(array $flash): void
+	{
+		if (!empty($flash['erreur'])) {
+			echo '<p class="message-erreur" role="alert">' . e($flash['erreur']) . '</p>';
+		}
+	}
 
-		<form action="index.php?module=compte&route=inscrire" method="post" enctype="multipart/form-data">
-			<input type="hidden" name="jeton" value="<?= e($_SESSION["jeton"]) ?>">
-			<label for="pseudo">Pseudo</label>
-			<input type="text" id="pseudo" name="pseudo"required>
-			<label for="mail">Mail</label>
-			<input type="email" id="mail" name="mail"required>
-			<label for="mdp">Mot de passe</label>
-			<input type="password" id="mdp" name="mdp"required>
-			<button type="submit">Envoyer</button>
+	public function afficherFormulaireInscription(array $contexte = [], array $flash = []): void {
+		$anciens = $flash['anciens'] ?? [];
+		$this->debutContenu();
+		echo '<div class="auth-carte"><h1>Créer un compte</h1>';
+		$this->messageErreur($flash);
+		echo '<form action="index.php?module=compte&route=inscrire" method="post" enctype="multipart/form-data">
+					<input type="hidden" name="jeton" value="' . e($_SESSION["jeton"]) . '">
+					<label for="pseudo">Pseudo</label>
+					<input type="text" id="pseudo" name="pseudo" value="' . e($anciens['pseudo'] ?? '') . '" minlength="3" maxlength="30" required>
+					<label for="mail">Mail</label>
+					<input type="email" id="mail" name="mail" value="' . e($anciens['mail'] ?? '') . '" maxlength="255" required>
+					<label for="mdp">Mot de passe</label>
+					<input type="password" id="mdp" name="mdp" minlength="8" autocomplete="new-password" required>
+					<button type="submit">Créer mon compte</button>
+				</form>
+		';
+		echo '<div class="auth-liens">';
+		$this->lien('compte','formulaire_connexion','J\'ai déjà un compte');
+		echo '</div></div>';
+		$this->afficherPage('Créer un compte',$contexte);
+	}
+
+	public function afficherFormulaireConnexion(array $contexte = [], array $flash = []): void {
+		$anciens = $flash['anciens'] ?? [];
+		$this->debutContenu();
+		echo '<div class="auth-carte"><h1>Connexion</h1>';
+		$this->messageErreur($flash);
+		echo '<form action="index.php?module=compte&route=connecter" method="post" enctype="multipart/form-data">
+					<input type="hidden" name="jeton" value="' . e($_SESSION["jeton"]) . '">
+					<label for="mail">Mail</label>
+					<input type="email" id="mail" name="mail" value="' . e($anciens['mail'] ?? '') . '" required>
+					<label for="mdp">Mot de passe</label>
+					<input type="password" id="mdp" name="mdp"required>
+					<button type="submit">Se connecter</button>
+				</form>
+		';
+		echo '<div class="auth-liens">';
+		$this->lien('compte','formulaire_mot_de_passe_oublie', 'Mot de passe oublié ?');
+		$this->lien('compte','formulaire_inscription', 'Créer un compte');
+		echo '</div></div>';
+		$this->afficherPage('Connexion', $contexte);
+	}
+
+	public function afficherFormulaireMotDePasseOublie(array $contexte = []): void {
+		$this->debutContenu();
+		echo '<div class="auth-carte"><h1>Mot de passe oublié</h1>
+				<form action="index.php?module=compte&route=mot_de_passe_oublie" method="post" enctype="multipart/form-data">
+					<input type="hidden" name="jeton" value="' . e($_SESSION["jeton"]) . '">
+					<label for="mail">Mail</label>
+					<input type="email" id="mail" name="mail"required>
+					<button type="submit">Envoyer code</button>
+				</form>
+		';
+		echo '<div class="auth-liens">';
+		$this->lien('compte','formulaire_connexion', 'Retour');
+		echo '</div></div>';
+		$this->afficherPage('Mot de passe oublié',$contexte);
+	}
+
+	public function afficherFormulaireReinitialisation(string $jeton, array $contexte = []): void
+	{
+		$this->debutContenu();
+		echo '<h1>Nouveau mot de passe</h1>
+		<form action="index.php?module=compte&amp;route=reinitialiser" method="post">
+			<?php $this->champJeton(); ?>
+			<input type="hidden" name="reset" value="' . e($jeton) . '">
+			<p><label for="mdp">Nouveau mot de passe (8 caractères minimum)</label>
+			<input type="password" id="mdp" name="mdp" minlength="8" autocomplete="new-password" required></p>
+			<p><label for="mdp_confirmation">Confirmer le mot de passe</label>
+			<input type="password" id="mdp_confirmation" name="mdp_confirmation" minlength="8" autocomplete="new-password" required></p>
+			<button type="submit">Changer le mot de passe</button>
 		</form>
-		<a href="index.php?module=compte&amp;route=formulaire_connexion">Se connecter</a>
-		
-		<?php
-		$this->finHtml();
+		';
+		$this->afficherPage('Nouveau mot de passe', $contexte);
 	}
 
-	public function afficherFormulaireConnexion(): void {
-		$this->debutHtml('Connexion');
-?>
-		<form action="index.php?module=compte&route=connecter" method="post" enctype="multipart/form-data">
-			<input type="hidden" name="jeton" value="<?= e($_SESSION["jeton"]) ?>">
-			<label for="mail">Mail</label>
-			<input type="email" id="mail" name="mail"required>
-			<label for="mdp">Mot de passe</label>
-			<input type="password" id="mdp" name="mdp"required>
- 			<button type="submit">Envoyer</button>
-		</form>
-		<a href="index.php?module=compte&amp;route=formulaire_mot_de_passe_oublie">Mot de passe oublié ?</a>
-		<a href="index.php?module=compte&amp;route=formulaire_inscription">Créer un compte</a>
-<?php
-		$this->finHtml();
+	public function afficherFormulaireModification(Compte $compte, string $urlRetour, array $contexte = []): void {
+		$this->debutContenu();
+		echo '<h1>Modifier un compte</h1>
+				<form action="index.php?module=compte&amp;route=modifier" method="post">
+					<input type="hidden" name="jeton" value="' . e($_SESSION["jeton"]) . '">
+					<input type="hidden" name="id" value="' . $compte->getId() . '">
+					<label for="pseudo">Pseudo :</label>
+					<input type="text" id="pseudo" name="pseudo" value="' . e($compte->getPseudo()) . '" minlength="3" maxlength="30" required>
+					<label for="mail">Mail :</label>
+					<input type="email" id="mail" name="mail" value="' . e($compte->getMail()) . '" maxlength="255" required>
+					<label for="mdp">Nouveau mot de passe (laisser vide pour le conserver) :</label>
+					<input type="password" id="mdp" name="mdp" minlength="8" autocomplete="new-password">
+					<button type="submit">Enregistrer</button>
+				</form>
+		';
+		echo '<p><a href="' . e($urlRetour) . '">Retour</a></p>';
+
+		echo '<h2>Supprimer le compte</h2>
+				<form action="index.php?module=compte&amp;route=supprimer" method="post" onsubmit="return confirm(\'Supprimer définitivement ce compte ?\');">
+					<input type="hidden" name="jeton" value="' . e($_SESSION['jeton']) . '">
+					<input type="hidden" name="id" value="' . $compte->getId() . '">
+					<button type="submit">Supprimer compte</button>
+				</form>
+		';
+		$this->afficherPage('Modifier le compte', $contexte);
 	}
 
-	public function afficherFormulaireMotDePasseOublie(): void {
-		$this->debutHtml('Mot de passe oublié');
-?>
-		<form action="index.php?module=compte&route=mot_de_passe_oublie" method="post" enctype="multipart/form-data">
-			<input type="hidden" name="jeton" value="<?= e($_SESSION["jeton"]) ?>">
-			<label for="mail">Mail</label>
-			<input type="email" id="mail" name="mail"required>
- 			<button type="submit">Envoyer code</button>
-		</form>
-		<a href="index.php?module=compte&amp;route=formulaire_connexion">Retour</a>
-<?php
-		$this->finHtml();
-	}
-
-	public function afficherFormulaireModification(Compte $compte, String $pageRetour): void {
-		$this->debutHtml('Modifier un compte');
-?>
-		<form action="index.php?module=compte&amp;route=modifier" method="post">
-			<input type="hidden" name="jeton" value="<?= e($_SESSION['jeton']) ?>">
-			<input type="hidden" name="id" value="<?= $compte->getId() ?>">
-			<label for="pseudo">Pseudo :</label>
-			<input type="text" id="pseudo" name="pseudo" value="<?= e($compte->getPseudo()) ?>" required>
-			<label for="mail">Mail :</label>
-			<input type="email" id="mail" name="mail" value="<?= e($compte->getMail()) ?>" required>
-			<label for="mdp">Nouveau mot de passe :</label>
-			<input type="password" id="mdp" name="mdp" required>
-			<button type="submit">Enregistrer</button>
-		</form>
-		<form action="index.php?module=compte&amp;route=supprimer" method="post">
-			<input type="hidden" name="jeton" value="<?= e($_SESSION['jeton']) ?>">
-			<input type="hidden" name="id" value="<?= $compte->getId() ?>">
-			<button type="submit">Supprimer compte</button>
-		</form>
-		<p><a href="index.php?module=compte&amp;route=<?= e($pageRetour) ?>">Retour</a></p>
-<?php
-		$this->finHtml();
-	}
-
-	public function afficherGestionRoles(array $comptes): void {
-		$this->debutHtml('Gestion rôles');
+	public function afficherGestionRoles(array $comptes, Compte $admin, array $contexte = []): void {
+		$libelles = [1 => 'Administrateur', 2 => 'Utilisateur'];
+		$this->debutContenu();
+		echo '<h1>Gestion des comptes</h1>
+		';
 		foreach ($comptes as $compte) {
-?>
-		<section>
-			<p><?= 'Compte ' . e($compte->getId()) . ' : ' . e($compte->getPseudo()) ?></p>
-			<p><?= e($compte->getMail()) ?></p>
-			<p>Rôle actuel : <?= e($compte->getRole()) ?></p>
-			<?php
-				if ($compte->getId() === (int) $_SESSION['id_compte']) {
-			?>
-			<p>Vous ne pouvez pas modifier votre role</p>
-			<?php
-				} else {
-			?>
-			<form method="post" action="index.php?module=compte&amp;route=changer_role">
-				<input type="hidden" name="jeton" value="<?= e($_SESSION['jeton']) ?>">
-				<input type="hidden" name="id" value="<?= $compte->getId() ?>">
-				<select name="role" required>
-				<?php
-					foreach ([1, 2] as $role) {
-						$selectionne = $role === $compte->getRole() ? ' selected' : '';
-				?>
-				<option value="<?= e($role) ?>"<?= $selectionne ?>>
-					<?= e($role) ?>
-				</option>
-				<?php
-					}
-				?>
-				</select>
-				<button type="submit">Changer le rôle</button>
-			</form>
-			<?php
+			echo '<section class="compte-carte">
+					<div>
+						<p><strong>' . e($compte->getPseudo()) . '</strong> (compte ' . $compte->getId() . ')</p>
+						<p>' . e($compte->getMail()) . ' · ' . e($libelles[$compte->getRole()] ?? 'Rôle inconnu') . '</p>
+					</div>
+					<div class="compte-actions">
+			';
+			if ($compte->getId() === $admin->getId()) {
+				echo '<p>Vous ne pouvez pas modifier votre rôle</p>';
+			} else {
+				echo '<form action="index.php?module=compte&amp;route=changer_role" method="post">
+						<input type="hidden" name="jeton" value="' . e($_SESSION['jeton']) . '">
+						<input type="hidden" name="id" value="' . $compte->getId() . '">
+						<select name="role" aria-label="Rôle de ' . e($compte->getPseudo()) . '" required>
+				';
+				foreach ($libelles as $role => $libelle) {
+					$selectionne = $role === $compte->getRole() ? ' selected' : '';
+					echo '<option value="' . $role . '"' . $selectionne . '>' . e($libelle) . '</option>
+					';
 				}
-			?>
-		</section>
-		<?php
+				echo '</select>
+						<button type="submit">Changer le rôle</button>
+					</form>
+					<a href="index.php?module=compte&amp;route=formulaire_modification&amp;id=' . $compte->getId() . '">Modifier / supprimer</a>
+				';
 			}
-		?>
-		<p><a href="index.php?module=compte&amp;route=<?= Autorisations::pageConnexion($compte->getRole()) ?>">Retour</a></p>
-<?php
-		$this->finHtml();
+			echo '</div>
+				</section>';
+		}
+		$this->afficherPage('Gestion des comptes', $contexte);
 	}
 
-	public function afficherPageAccueil(): void {
-		$this->debutHtml('Bienvenue');
-		?>
-		<a href="index.php?module=compte&amp;route=formulaire_inscription">Créer un compte</a>
-		<a href="index.php?module=compte&amp;route=formulaire_connexion">Se connecter</a>
-		<?php
-		$this->finHtml();
+	private function afficherPageCompte(Compte $compte, array $contexte, string $titrePage): void {
+		$roles = [1 => 'Administrateur', 2 => 'Utilisateur'];
+		$this->debutContenu();
+		echo '<h1>Mon profil</h1>
+			<dl class="profil">
+				<dt>Pseudo</dt>
+				<dd>' . e($compte->getPseudo()) . '</dd>
+				<dt>Mail</dt>
+				<dd>' . e($compte->getMail()) . '</dd>
+				<dt>Rôle</dt>
+				<dd>' . e($roles[$compte->getRole()] ?? 'Inconnu') . '</dd>
+			</dl>
+			<p><a class="bouton" href="index.php?module=compte&amp;route=formulaire_modification">Modifier mon compte</a></p>
+		';
+		$this->afficherPage($titrePage, $contexte);
 	}
 
-	public function afficherPageUtilisateur($compte): void {
-		$this->debutHtml('Bienvenue, utilisateur '. $compte->getPseudo());
-		?>
-		<form method="post" action="index.php?module=compte&amp;route=changer_role">
-			<input type="hidden" name="jeton" value="<?= e($_SESSION['jeton']) ?>">
-			<input type="hidden" name="id" value="<?= $compte->getId() ?>">
-		</form>
-		<a href="index.php?module=compte&amp;route=formulaire_modification">Modifier son compte</a>
-		<a href="index.php?module=compte&amp;route=deconnecter">Se déconnecter</a>
-		<a href="index.php?module=compte&amp;route=supprimer">Supprimer son compte</a>
-		<?php
-		$this->finHtml();
+	public function afficherPageUtilisateur(Compte $compte, array $contexte = []): void {
+		$this->afficherPageCompte($compte, $contexte, 'Mon profil : ' . $compte->getPseudo());
 	}
 
-	public function afficherPageAdmin($compte): void {
-		$this->debutHtml('Bienvenue, admin '. $compte->getPseudo());
-		?>
-		<a href="index.php?module=compte&amp;route=deconnecter">Se déconnecter</a>
-		<a href="index.php?module=compte&amp;route=gerer_roles">Gérer role</a>
-		<?php
-		$this->finHtml();
+	public function afficherPageAdmin(Compte $compte, array $contexte = []): void {
+		$this->afficherPageCompte($compte, $contexte, 'Mon profil : ' . $compte->getPseudo());
 	}
 }

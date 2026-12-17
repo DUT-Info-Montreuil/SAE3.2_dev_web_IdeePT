@@ -1,0 +1,71 @@
+
+main.main-centre {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+}
+
+main:has(> .auth-carte) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+}
+
+.auth-carte {
+  width: min(100%, 440px);
+  padding: 32px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+.auth-carte h1 {
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.auth-carte label {
+  display: block;
+  margin: 14px 0 4px;
+  color: var(--heading);
+  font-weight: 500;
+}
+
+.auth-carte input[type="text"],
+.auth-carte input[type="email"],
+.auth-carte input[type="password"] {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.auth-carte input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(14, 162, 189, .15);
+  outline: none;
+}
+
+.auth-carte form button {
+  width: 100%;
+  margin-top: 22px;
+}
+
+.auth-liens {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 20px;
+  font-size: .95rem;
+}
+
+@media (max-width: 480px) {
+  .auth-carte { padding: 24px 18px; }
+}

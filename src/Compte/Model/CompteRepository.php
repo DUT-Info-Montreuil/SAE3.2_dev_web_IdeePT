@@ -30,16 +30,22 @@ class CompteRepository extends BDD
 		return new Compte((int) $ligne['id_compte'], $ligne['pseudo'], $ligne['mail'], $ligne['mdp'], $ligne['id_role']);
 	}
     
-	public function inscrire(Compte $compte): void {
+	public function inscrire(Compte $compte): int {
 		$mdp = password_hash($compte->getMDP(), PASSWORD_DEFAULT);
 		$requete = self::$pdo->prepare('INSERT INTO Compte(pseudo, mail, mdp, id_role) VALUES (:pseudo, :mail, :mdp, 2)');
 		$requete->execute(['pseudo' => $compte->getPseudo(),'mail' => $compte->getMail(),'mdp' =>$mdp]);
+		return (int) self::$pdo->lastInsertId();
 	}
 
-	public function modifier(int $id,string $pseudo,string $mail,string $mdp): void {
+	public function modifier(int $id,string $pseudo,string $mail,?string $mdp): void {
 		$compteMail = $this->findByMail($mail);
 		if ($compteMail !== null && $compteMail->getId() !== $id) {
 			die('Cette adresse e-mail est déjà utilisée.');
+		}
+		if ($mdp === null) {
+			$requete = self::$pdo->prepare('UPDATE Compte SET pseudo = :pseudo,mail = :mail WHERE id_compte = :id');
+			$requete->execute(['pseudo' => $pseudo,'mail' => $mail,'id' => $id]);
+			return;
 		}
 		$requete = self::$pdo->prepare('UPDATE Compte SET pseudo = :pseudo,mail = :mail,mdp = :mdp WHERE id_compte = :id');
 		$requete->execute(['pseudo' => $pseudo,'mail' => $mail,'mdp' => password_hash($mdp, PASSWORD_DEFAULT),'id' => $id]);
@@ -59,8 +65,8 @@ class CompteRepository extends BDD
 		return $comptes;
 	}
 
-	public function changerRole(int $id, int $role): void {
-		$requete = self::$pdo->prepare('UPDATE Compte SET role = :role WHERE id_compte = :id');
-		$requete->execute(['role' => $role,'id' => $id]);
+	public function changerRole(int $id_compte, int $id_role): void {
+		$requete = self::$pdo->prepare('UPDATE Compte SET id_role = :role WHERE id_compte = :id');
+		$requete->execute(['role' => $id_role,'id' => $id_compte]);
 	}
 }
